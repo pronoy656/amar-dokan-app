@@ -3,7 +3,7 @@ import '../data/mock_roles_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_logo.dart';
 
-/// Customer (ক্রেতা) flow: phone number -> OTP code -> my dues per shop
+/// Customer (ক্রেতা) flow: email -> OTP code -> my dues per shop
 /// -> pay. Customers never see a shop dashboard, only their own dues.
 class CustomerFlow extends StatefulWidget {
   const CustomerFlow({super.key, required this.onExit});
@@ -12,10 +12,10 @@ class CustomerFlow extends StatefulWidget {
   State<CustomerFlow> createState() => _State();
 }
 
-enum _Step { phone, otp, dues }
+enum _Step { email, otp, dues }
 
 class _State extends State<CustomerFlow> {
-  _Step _step = _Step.phone;
+  _Step _step = _Step.email;
 
   @override
   Widget build(BuildContext context) {
@@ -23,12 +23,12 @@ class _State extends State<CustomerFlow> {
       body: GlassBackground(
         child: SafeArea(
           child: switch (_step) {
-            _Step.phone => _PhoneStep(
+            _Step.email => _EmailStep(
                 onSend: () => setState(() => _step = _Step.otp),
                 onBack: widget.onExit),
             _Step.otp => _OtpStep(
                 onVerify: () => setState(() => _step = _Step.dues),
-                onBack: () => setState(() => _step = _Step.phone)),
+                onBack: () => setState(() => _step = _Step.email)),
             _Step.dues => _MyDues(onExit: widget.onExit),
           },
         ),
@@ -55,8 +55,8 @@ class _TopBar extends StatelessWidget {
       ]);
 }
 
-class _PhoneStep extends StatelessWidget {
-  const _PhoneStep({required this.onSend, required this.onBack});
+class _EmailStep extends StatelessWidget {
+  const _EmailStep({required this.onSend, required this.onBack});
   final VoidCallback onSend;
   final VoidCallback onBack;
   @override
@@ -66,23 +66,23 @@ class _PhoneStep extends StatelessWidget {
       const SizedBox(height: 44),
       const Center(child: AppLogo(size: 84)),
       const SizedBox(height: 22),
-      const Text('আপনার মোবাইল নম্বর দিন',
+      const Text('আপনার ইমেইল দিন',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
       const SizedBox(height: 8),
-      const Text('দোকানে যে নম্বরে বাকি রাখা আছে, সেই নম্বরে\nএকটি কোড (OTP) পাঠানো হবে।',
+      const Text('দোকানে যে ইমেইলে বাকি রাখা আছে, সেই ইমেইলে\nএকটি কোড (OTP) পাঠানো হবে।',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 15, color: AppColors.muted, height: 1.5)),
       const SizedBox(height: 36),
-      const Text('মোবাইল নম্বর',
+      const Text('ইমেইল',
           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
       const SizedBox(height: 8),
       TextFormField(
-        initialValue: '01712-345678',
-        keyboardType: TextInputType.phone,
+        initialValue: 'karim@email.com',
+        keyboardType: TextInputType.emailAddress,
         decoration: const InputDecoration(
-            hintText: '01XXXXXXXXX',
-            prefixIcon: Icon(Icons.phone_outlined)),
+            hintText: 'আপনার ইমেইল',
+            prefixIcon: Icon(Icons.email_outlined)),
       ),
       const SizedBox(height: 24),
       FilledButton(onPressed: onSend, child: const Text('কোড পাঠান')),
@@ -99,11 +99,11 @@ class _OtpStep extends StatelessWidget {
     return ListView(padding: const EdgeInsets.fromLTRB(24, 20, 24, 24), children: [
       _TopBar(onBack: onBack, title: 'কোড বসান'),
       const SizedBox(height: 52),
-      const Text('SMS-এ আসা ৬ সংখ্যার কোডটি বসান',
+      const Text('ইমেইলে আসা ৬ সংখ্যার কোডটি বসান',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800)),
       const SizedBox(height: 8),
-      const Text('কোড পাঠানো হয়েছে 01712-345678 নম্বরে',
+      const Text('কোড পাঠানো হয়েছে karim@email.com ইমেইলে',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 15, color: AppColors.muted)),
       const SizedBox(height: 36),

@@ -2,13 +2,12 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_logo.dart';
 
+/// Owner (দোকানদার) login only: email + password -> dashboard.
+/// Customers choose ক্রেতা on the role screen and use email + OTP instead.
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key, required this.onLogin, required this.onCustomer});
+  const LoginScreen({super.key, required this.onLogin, required this.onBack});
   final VoidCallback onLogin;
-
-  /// Second door on the same screen: customers check their own dues
-  /// with phone + OTP, no dashboard, no confusion.
-  final VoidCallback onCustomer;
+  final VoidCallback onBack;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -23,8 +22,18 @@ class _LoginScreenState extends State<LoginScreen> {
       body: GlassBackground(
         child: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 64, 24, 24),
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
           children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: IconButton(
+                onPressed: widget.onBack,
+                icon: const Icon(Icons.arrow_back_rounded),
+                style: IconButton.styleFrom(
+                    backgroundColor: Colors.white.withValues(alpha: 0.65)),
+              ),
+            ),
+            const SizedBox(height: 12),
             const Center(child: AppLogo(size: 92)),
             const SizedBox(height: 24),
             const Text('আমার দোকান',
@@ -63,30 +72,6 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(height: 28),
             FilledButton(
                 onPressed: widget.onLogin, child: const Text('লগইন করুন')),
-            const SizedBox(height: 28),
-            Row(children: [
-              const Expanded(child: Divider(color: AppColors.border)),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: Text('অথবা',
-                    style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w700)),
-              ),
-              const Expanded(child: Divider(color: AppColors.border)),
-            ]),
-            const SizedBox(height: 20),
-            OutlinedButton.icon(
-              onPressed: widget.onCustomer,
-              icon: const Icon(Icons.menu_book_outlined),
-              label: const Text('ক্রেতা? আমার বাকি দেখুন'),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(56),
-                foregroundColor: AppColors.emeraldDark,
-                backgroundColor: Colors.white.withValues(alpha: 0.6),
-                side: const BorderSide(color: AppColors.emerald, width: 1.4),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                textStyle: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700),
-              ),
-            ),
             const SizedBox(height: 20),
             const Center(
               child: Text('অ্যাকাউন্ট নেই? ফ্রি অ্যাকাউন্ট খুলুন',
