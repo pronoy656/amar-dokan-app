@@ -18,31 +18,35 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+          padding: const EdgeInsets.fromLTRB(24, 64, 24, 24),
           children: [
-            const Center(child: AppLogo(size: 84)),
-            const SizedBox(height: 20),
+            const Center(child: AppLogo(size: 92)),
+            const SizedBox(height: 24),
             const Text('আমার দোকান',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800)),
             const SizedBox(height: 6),
             const Text('দোকানের হিসাব এখন একদম সহজ',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 16, color: AppColors.muted)),
-            const SizedBox(height: 40),
-            const TextField(
+                style: TextStyle(fontSize: 15, color: AppColors.muted)),
+            const SizedBox(height: 48),
+            const Text('ইমেইল',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            TextFormField(
+              initialValue: 'rahim@store.com',
               keyboardType: TextInputType.emailAddress,
-              decoration: InputDecoration(
-                labelText: 'ইমেইল',
-                prefixIcon: Icon(Icons.mail_outline_rounded),
-              ),
+              decoration: const InputDecoration(hintText: 'আপনার ইমেইল'),
             ),
-            const SizedBox(height: 16),
-            TextField(
+            const SizedBox(height: 20),
+            const Text('পাসওয়ার্ড',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            TextFormField(
+              initialValue: 'password',
               obscureText: _obscure,
               decoration: InputDecoration(
-                labelText: 'পাসওয়ার্ড',
-                prefixIcon: const Icon(Icons.lock_outline_rounded),
+                hintText: 'আপনার পাসওয়ার্ড',
                 suffixIcon: IconButton(
                   icon: Icon(_obscure
                       ? Icons.visibility_outlined
@@ -51,9 +55,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 24),
-            FilledButton(onPressed: widget.onLogin, child: const Text('লগইন করুন')),
-            const SizedBox(height: 16),
+            const SizedBox(height: 28),
+            FilledButton(
+                onPressed: widget.onLogin, child: const Text('লগইন করুন')),
+            const SizedBox(height: 20),
             const Center(
               child: Text('অ্যাকাউন্ট নেই? ফ্রি অ্যাকাউন্ট খুলুন',
                   style: TextStyle(
