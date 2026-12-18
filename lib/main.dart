@@ -133,8 +133,9 @@ const _navItems = <_NavItem>[
   _NavItem(Icons.menu_rounded, Icons.menu_rounded, 'আরও'),
 ];
 
-/// Floating rounded-pill bottom navigation with a soft shadow and an
-/// animated emerald indicator behind the active tab.
+/// Premium dark-emerald floating bar: raised yellow POS action in the
+/// centre (selling is the app's main job), lime active state with a dot,
+/// muted white inactive tabs. Labels stay visible on every tab.
 class _FloatingNavBar extends StatelessWidget {
   const _FloatingNavBar({required this.index, required this.onTap});
   final int index;
@@ -145,72 +146,136 @@ class _FloatingNavBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
-        child: Container(
-          height: 72,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(36),
-            border: Border.all(color: AppColors.border),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.emeraldDark.withValues(alpha: 0.14),
-                blurRadius: 24,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              for (var i = 0; i < _navItems.length; i++)
-                Expanded(
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(36),
-                    onTap: () => onTap(i),
-                    child: Center(
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 280),
-                        curve: Curves.easeOutCubic,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: i == index
-                              ? AppColors.emerald
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(28),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              i == index
-                                  ? _navItems[i].activeIcon
-                                  : _navItems[i].icon,
-                              size: 23,
-                              color: i == index
-                                  ? Colors.white
-                                  : AppColors.muted,
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              _navItems[i].label,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                                color: i == index
-                                    ? Colors.white
-                                    : AppColors.muted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+        padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.bottomCenter,
+          children: [
+            Container(
+              height: 70,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFF0E7A5F), AppColors.emeraldDark],
                 ),
-            ],
-          ),
+                borderRadius: BorderRadius.circular(35),
+                border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.14)),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.emeraldDark.withValues(alpha: 0.45),
+                    blurRadius: 28,
+                    offset: const Offset(0, 14),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  for (var i = 0; i < _navItems.length; i++)
+                    Expanded(
+                      child: i == 2
+                          ? const SizedBox.shrink()
+                          : _tab(i),
+                    ),
+                ],
+              ),
+            ),
+            Positioned(
+              bottom: 34,
+              child: GestureDetector(
+                onTap: () => onTap(2),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 280),
+                      curve: Curves.easeOutBack,
+                      width: 60,
+                      height: 60,
+                      decoration: BoxDecoration(
+                        color: AppColors.yellow,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: index == 2
+                              ? Colors.white
+                              : AppColors.cream,
+                          width: 4,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.yellow.withValues(alpha: 0.55),
+                            blurRadius: 20,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(Icons.point_of_sale_rounded,
+                          size: 27, color: Color(0xFF3A2A00)),
+                    ),
+                    const SizedBox(height: 5),
+                    Text('বিক্রি',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800,
+                          color: index == 2
+                              ? AppColors.yellow
+                              : Colors.white.withValues(alpha: 0.75),
+                        )),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+
+  Widget _tab(int i) {
+    final active = i == index;
+    return InkWell(
+      borderRadius: BorderRadius.circular(35),
+      onTap: () => onTap(i),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          AnimatedScale(
+            scale: active ? 1.12 : 1,
+            duration: const Duration(milliseconds: 240),
+            curve: Curves.easeOutBack,
+            child: Icon(
+              active ? _navItems[i].activeIcon : _navItems[i].icon,
+              size: 24,
+              color: active
+                  ? const Color(0xFFC6F16D)
+                  : Colors.white.withValues(alpha: 0.62),
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            _navItems[i].label,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: active
+                  ? Colors.white
+                  : Colors.white.withValues(alpha: 0.62),
+            ),
+          ),
+          const SizedBox(height: 4),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 240),
+            width: active ? 16 : 4,
+            height: 4,
+            decoration: BoxDecoration(
+              color: active
+                  ? AppColors.yellow
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
+        ],
       ),
     );
   }
