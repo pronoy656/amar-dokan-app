@@ -26,7 +26,9 @@ API is connected to the live Amar Dokan backend.
 | 👋 Onboarding | 3 welcome pages — স্বাগতম, বাকির খাতা, dashboard ও report; page dots, next / skip |
 | 👥 Choose role | After splash: two big cards — **দোকানদার** or **ক্রেতা** |
 | 🔐 Owner login | দোকানদার: email + password → dashboard |
-| 📱 Customer flow | ক্রেতা: email → OTP code → my dues per shop → pay (বিকাশ/নগদ/রকেট/কার্ড) |
+| 📱 Customer app | ক্রেতা: email → OTP → home with avatar header; tabs **হোম · বাকি · ইতিহাস · নোটিফিকেশন · প্রোফাইল** |
+| 💳 Customer pay | Due detail → বিকাশ/নগদ/রকেট/কার্ড → number & confirm → success with generated invoice |
+| 🧾 Customer history | Every payment with its invoice; notifications for new dues and payments; profile with logout |
 | 🏠 Dashboard | আজকের বিক্রি, মোট বাকি, কম স্টক, সপ্তাহের বিক্রির chart, সাম্প্রতিক বাকি |
 | 🧾 বিক্রি (POS) | Tap a product to add it to the cart, cart summary, complete sale |
 | 📒 বাকির খাতা | Customer dues with phone, last purchase and total due |
@@ -37,7 +39,7 @@ API is connected to the live Amar Dokan backend.
 
 Flow: **Splash (3) → Choose role (দোকানদার / ক্রেতা) → separate paths.**
 দোকানদার signs in with email + password and lands on the dashboard;
-ক্রেতা enters email, gets an OTP code, and only sees their own dues. A demo role switch in আরও previews every role's UI.
+ক্রেতা enters email, gets an OTP code, and lands in their own app: avatar header, store cards with demo storefront images, dues per shop, pay flow with invoice, history, notifications and profile/logout. A demo role switch in আরও previews every role's UI.
 
 Bottom navigation: **হোম · পণ্য · বিক্রি · বাকি · আরও**
 
@@ -87,13 +89,17 @@ lib/
 │   ├── pos_screen.dart
 │   ├── dues_screen.dart       # বাকির খাতা
 │   ├── products_screen.dart   # পণ্য ও স্টক
-│   ├── customer_flow.dart     # Phone → OTP → my dues → pay
+│   ├── customer_flow.dart     # Email → OTP → customer home + bottom nav
+│   ├── customer_pay.dart      # Due detail → pay method → confirm → invoice
+│   ├── customer_more.dart     # History, notifications, profile/logout
 │   ├── owner_screens.dart     # Expenses, reports, invoices
 │   ├── manage_screens.dart    # Staff, billing/Pro, settings
 │   ├── admin_screens.dart     # Platform admin
 │   └── more_screen.dart       # আরও, role-aware + demo role switch
 ├── widgets/
-│   └── app_logo.dart          # Logo drawn with CustomPaint
+│   ├── app_logo.dart          # Logo drawn with CustomPaint
+│   ├── shopkeeper_avatar.dart # Shopkeeper mascot poses
+│   └── store_illustration.dart # Demo storefront + customer avatar
 ├── models/
 │   ├── shop_models.dart       # Product, CustomerDue
 │   └── roles.dart             # Owner / staff / admin / customer
