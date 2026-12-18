@@ -1,6 +1,10 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'models/roles.dart';
+import 'screens/admin_screens.dart';
+import 'screens/customer_flow.dart';
 import 'screens/dashboard_screen.dart';
+import 'screens/more_screen.dart';
 import 'screens/dues_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/onboarding_screen.dart';
@@ -24,7 +28,7 @@ class AmarDokanApp extends StatelessWidget {
   }
 }
 
-enum _Stage { onboarding, login, app }
+enum _Stage { onboarding, login, customer, app }
 
 class _Root extends StatefulWidget {
   const _Root();
@@ -36,16 +40,22 @@ class _Root extends StatefulWidget {
 class _RootState extends State<_Root> {
   _Stage _stage = _Stage.onboarding;
   int _index = 0;
+  AppRole _role = AppRole.owner;
 
   @override
   Widget build(BuildContext context) {
     switch (_stage) {
       case _Stage.onboarding:
         return OnboardingScreen(
-            onDone: () => setState(() => _stage = _Stage.app));
+            onDone: () => setState(() => _stage = _Stage.login));
       case _Stage.login:
         return LoginScreen(
-            onLogin: () => setState(() => _stage = _Stage.app));
+          onLogin: () => setState(() => _stage = _Stage.app),
+          onCustomer: () => setState(() => _stage = _Stage.customer),
+        );
+      case _Stage.customer:
+        return CustomerFlow(
+            onExit: () => setState(() => _stage = _Stage.login));
       case _Stage.app:
         return Scaffold(
           body: GlassBackground(
@@ -54,72 +64,51 @@ class _RootState extends State<_Root> {
             bottom: false,
             child: IndexedStack(
               index: _index,
-              children: [
-                const DashboardScreen(),
-                const ProductsScreen(),
-                const PosScreen(),
-                const DuesScreen(),
-                _MoreScreen(
-                  onLogout: () => setState(() {
-                    _stage = _Stage.login;
-                    _index = 0;
-                  }),
-                ),
-              ],
+              children: _role.isAdmin
+                  ? [
+                      const AdminHome(),
+                      const AdminShops(),
+                      const AdminPayments(),
+                      MoreScreen(
+                        role: _role,
+                        onRoleChange: _switchRole,
+                        onLogout: _logout,
+                      ),
+                    ]
+                  : [
+                      const DashboardScreen(),
+                      const ProductsScreen(),
+                      const PosScreen(),
+                      const DuesScreen(),
+                      MoreScreen(
+                        role: _role,
+                        onRoleChange: _switchRole,
+                        onLogout: _logout,
+                      ),
+                    ],
             ),
             ),
           ),
           bottomNavigationBar: _FloatingNavBar(
+            items: _role.isAdmin ? _adminNavItems : _navItems,
             index: _index,
             onTap: (i) => setState(() => _index = i),
           ),
         );
     }
   }
-}
 
-class _MoreScreen extends StatelessWidget {
-  const _MoreScreen({required this.onLogout});
-  final VoidCallback onLogout;
+  void _logout() => setState(() {
+        _stage = _Stage.login;
+        _index = 0;
+      });
 
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 110),
-      children: [
-        const ScreenHeader(title: 'আরও', subtitle: 'রহিম স্টোর'),
-        const SizedBox(height: 24),
-        Card(
-          child: Column(
-            children: [
-              const ListTile(
-                leading: Icon(Icons.receipt_long_outlined),
-                title: Text('ইনভয়েস'),
-              ),
-              const Divider(height: 1, indent: 56),
-              const ListTile(
-                leading: Icon(Icons.bar_chart_outlined),
-                title: Text('রিপোর্ট'),
-              ),
-              const Divider(height: 1, indent: 56),
-              const ListTile(
-                leading: Icon(Icons.people_outline_rounded),
-                title: Text('কর্মচারী'),
-              ),
-              const Divider(height: 1, indent: 56),
-              ListTile(
-                leading: const Icon(Icons.logout_rounded,
-                    color: AppColors.danger),
-                title: const Text('লগআউট',
-                    style: TextStyle(color: AppColors.danger)),
-                onTap: onLogout,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+  /// Demo preview only: real role comes from login / OTP.
+  void _switchRole(AppRole role) => setState(() {
+        _role = role;
+        _index = 0;
+        if (role == AppRole.customer) _stage = _Stage.customer;
+      });
 }
 
 class _NavItem {
@@ -128,6 +117,13 @@ class _NavItem {
   final IconData activeIcon;
   final String label;
 }
+
+const _adminNavItems = <_NavItem>[
+  _NavItem(Icons.dashboard_outlined, Icons.dashboard_rounded, 'সারসংক্ষেপ'),
+  _NavItem(Icons.storefront_outlined, Icons.storefront_rounded, 'দোকান'),
+  _NavItem(Icons.payments_outlined, Icons.payments_rounded, 'পরিশোধ'),
+  _NavItem(Icons.menu_rounded, Icons.menu_rounded, 'আরও'),
+];
 
 const _navItems = <_NavItem>[
   _NavItem(Icons.home_outlined, Icons.home_rounded, 'হোম'),
@@ -140,7 +136,8 @@ const _navItems = <_NavItem>[
 /// Variant B glass navbar in website colours: frosted pill, active tab
 /// in an emerald oval with white icon, label under every tab.
 class _FloatingNavBar extends StatelessWidget {
-  const _FloatingNavBar({required this.index, required this.onTap});
+  const _FloatingNavBar({required this.items, required this.index, required this.onTap});
+  final List<_NavItem> items;
   final int index;
   final ValueChanged<int> onTap;
   @override
@@ -164,7 +161,7 @@ class _FloatingNavBar extends StatelessWidget {
             ],
           ),
           child: Row(children: [
-            for (var i = 0; i < _navItems.length; i++) Expanded(child: _tab(i)),
+            for (var i = 0; i < items.length; i++) Expanded(child: _tab(i)),
           ]),
             ),
           ),
@@ -194,11 +191,11 @@ class _FloatingNavBar extends StatelessWidget {
                 ? [BoxShadow(color: AppColors.emerald.withValues(alpha: 0.35), blurRadius: 14, offset: const Offset(0, 6))]
                 : null,
           ),
-          child: Icon(active ? _navItems[i].activeIcon : _navItems[i].icon,
+          child: Icon(active ? items[i].activeIcon : items[i].icon,
               size: 21, color: active ? Colors.white : AppColors.muted),
         ),
         const SizedBox(height: 3),
-        Text(_navItems[i].label,
+        Text(items[i].label,
             style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w700,

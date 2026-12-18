@@ -6,7 +6,7 @@ import '../widgets/shopkeeper_avatar.dart';
 /// Splash/onboarding: Variant B glass in website colours.
 /// 1) logo + avatar + tagline (no floating chips)  2) shopkeeper at his
 /// shop, phone in hand  3) baki khata
-/// Then straight to the dashboard.
+/// Then to the login screen (shopkeeper or customer door).
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, required this.onDone});
   final VoidCallback onDone;
