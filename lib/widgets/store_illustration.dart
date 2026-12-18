@@ -48,9 +48,9 @@ class _StorePainter extends CustomPainter {
       final sw = w * 0.88 / stripes;
       canvas.drawRect(
           Rect.fromLTWH(x, h * 0.10, sw, h * 0.20),
-          p(i.isEven ? main : Colors.white));
+          p(i.isEven ? main : accent));
       canvas.drawCircle(Offset(x + sw / 2, h * 0.30), sw / 2,
-          p(i.isEven ? main : Colors.white));
+          p(i.isEven ? main : accent));
     }
     // Shelves with jars
     const jarColors = [
