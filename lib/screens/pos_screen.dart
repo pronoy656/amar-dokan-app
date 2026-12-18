@@ -21,7 +21,7 @@ class _PosScreenState extends State<PosScreen> {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 110),
       children: [
         const ScreenHeader(
             title: 'বিক্রি', subtitle: 'পণ্যে ছোঁয়া দিলেই কার্টে যোগ হবে'),

@@ -9,7 +9,7 @@ class DashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final maxSale = mockWeeklySales.reduce((a, b) => a > b ? a : b);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 110),
       children: [
         const ScreenHeader(
             title: 'স্বাগতম, রহিম স্টোর', subtitle: 'আজকের হিসাব এক নজরে'),

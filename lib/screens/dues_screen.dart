@@ -9,7 +9,7 @@ class DuesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = mockDues.fold<double>(0, (s, d) => s + d.due);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 110),
       children: [
         ScreenHeader(
           title: 'বাকির খাতা',

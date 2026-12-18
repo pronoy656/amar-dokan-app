@@ -65,37 +65,9 @@ class _RootState extends State<_Root> {
               ],
             ),
           ),
-          bottomNavigationBar: Container(
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              border: Border(top: BorderSide(color: AppColors.border)),
-            ),
-            child: NavigationBar(
-              selectedIndex: _index,
-              onDestinationSelected: (i) => setState(() => _index = i),
-              destinations: const [
-                NavigationDestination(
-                    icon: Icon(Icons.home_outlined),
-                    selectedIcon: Icon(Icons.home_rounded),
-                    label: 'হোম'),
-                NavigationDestination(
-                    icon: Icon(Icons.grid_view_outlined),
-                    selectedIcon: Icon(Icons.grid_view_rounded),
-                    label: 'পণ্য'),
-                NavigationDestination(
-                    icon: Icon(Icons.radio_button_unchecked_rounded),
-                    selectedIcon: Icon(Icons.radio_button_checked_rounded),
-                    label: 'বিক্রি'),
-                NavigationDestination(
-                    icon: Icon(Icons.menu_book_outlined),
-                    selectedIcon: Icon(Icons.menu_book_rounded),
-                    label: 'বাকি'),
-                NavigationDestination(
-                    icon: Icon(Icons.menu_rounded),
-                    selectedIcon: Icon(Icons.menu_rounded),
-                    label: 'আরও'),
-              ],
-            ),
+          bottomNavigationBar: _FloatingNavBar(
+            index: _index,
+            onTap: (i) => setState(() => _index = i),
           ),
         );
     }
@@ -109,7 +81,7 @@ class _MoreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 110),
       children: [
         const ScreenHeader(title: 'আরও', subtitle: 'রহিম স্টোর'),
         const SizedBox(height: 24),
@@ -142,6 +114,104 @@ class _MoreScreen extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _NavItem {
+  const _NavItem(this.icon, this.activeIcon, this.label);
+  final IconData icon;
+  final IconData activeIcon;
+  final String label;
+}
+
+const _navItems = <_NavItem>[
+  _NavItem(Icons.home_outlined, Icons.home_rounded, 'হোম'),
+  _NavItem(Icons.grid_view_outlined, Icons.grid_view_rounded, 'পণ্য'),
+  _NavItem(Icons.point_of_sale_outlined, Icons.point_of_sale_rounded, 'বিক্রি'),
+  _NavItem(Icons.menu_book_outlined, Icons.menu_book_rounded, 'বাকি'),
+  _NavItem(Icons.menu_rounded, Icons.menu_rounded, 'আরও'),
+];
+
+/// Floating rounded-pill bottom navigation with a soft shadow and an
+/// animated emerald indicator behind the active tab.
+class _FloatingNavBar extends StatelessWidget {
+  const _FloatingNavBar({required this.index, required this.onTap});
+  final int index;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+        child: Container(
+          height: 72,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(36),
+            border: Border.all(color: AppColors.border),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.emeraldDark.withValues(alpha: 0.14),
+                blurRadius: 24,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              for (var i = 0; i < _navItems.length; i++)
+                Expanded(
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(36),
+                    onTap: () => onTap(i),
+                    child: Center(
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 280),
+                        curve: Curves.easeOutCubic,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: i == index
+                              ? AppColors.emerald
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(28),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              i == index
+                                  ? _navItems[i].activeIcon
+                                  : _navItems[i].icon,
+                              size: 23,
+                              color: i == index
+                                  ? Colors.white
+                                  : AppColors.muted,
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              _navItems[i].label,
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: i == index
+                                    ? Colors.white
+                                    : AppColors.muted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

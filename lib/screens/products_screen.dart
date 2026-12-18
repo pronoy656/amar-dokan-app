@@ -18,7 +18,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
         .where((p) => p.name.contains(_query.trim()))
         .toList();
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 110),
       children: [
         const ScreenHeader(title: 'পণ্য ও স্টক'),
         const SizedBox(height: 20),
