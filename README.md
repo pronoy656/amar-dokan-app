@@ -1,19 +1,53 @@
-# আমার দোকান — Flutter App
+<div align="center">
 
-Amar Dokan Flutter app: small-shop management for Bangladesh (inventory, POS sales, customer dues, dashboard). UI-first development with mock data; API connection comes after the UI is settled. Web version: https://amar-dokan-amber.vercel.app
+# 🛒 আমার দোকান — Flutter App
 
-## Screens (mock data)
+### দোকানের হিসাব এখন একদম সহজ
 
-- Login
-- Dashboard — today's sales, total due, low-stock alert, weekly chart
-- POS — tap products into cart, complete sale
-- বাকির খাতা (customer dues)
-- পণ্য ও স্টক (products and stock, low-stock flags)
+বাংলাদেশের ছোট দোকানের জন্য হিসাবের অ্যাপ — বিক্রি, বাকির খাতা, পণ্য ও স্টক, সব ফোনে।
 
-## Run it
+[![Flutter](https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
+[![Dart](https://img.shields.io/badge/Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
+[![Web version](https://img.shields.io/badge/Web-আমার_দোকান-0B6350?style=for-the-badge)](https://amar-dokan-amber.vercel.app)
 
-First time only, generate the Android platform folders (this repo currently
-holds the Dart UI code):
+**Web version:** [amar-dokan-amber.vercel.app](https://amar-dokan-amber.vercel.app)
+
+</div>
+
+---
+
+## 📱 Screens
+
+UI-first development with mock data — the design is settled first, then the
+API is connected to the live Amar Dokan backend.
+
+| Screen | What it shows |
+|---|---|
+| 👋 Onboarding | 3 welcome pages — স্বাগতম, বাকির খাতা, dashboard ও report; page dots, next / skip |
+| 🔐 Login | Email + password, no shortcut login |
+| 🏠 Dashboard | আজকের বিক্রি, মোট বাকি, কম স্টক, সপ্তাহের বিক্রির chart, সাম্প্রতিক বাকি |
+| 🧾 বিক্রি (POS) | Tap a product to add it to the cart, cart summary, complete sale |
+| 📒 বাকির খাতা | Customer dues with phone, last purchase and total due |
+| 📦 পণ্য ও স্টক | Product search, stock levels, low-stock warnings in red |
+| ☰ আরও | Invoice, reports, staff, logout |
+
+Bottom navigation: **হোম · পণ্য · বিক্রি · বাকি · আরও**
+
+## ✨ Design
+
+- Emerald `#0B6350` on warm cream, pastel yellow / lavender / lime cards —
+  the same palette as the website
+- Hind Siliguri font, Bangla numerals (৳১২,৪৫০)
+- Logo: shop awning over an open khata with a tick badge, drawn in code
+  (`lib/widgets/app_logo.dart`)
+
+## 🚀 Run it
+
+**Requirements:** Flutter SDK, Android Studio (emulator) or a phone with
+USB debugging on, VS Code with the Flutter extension.
+
+First time only — this repo holds the Dart UI code, so generate the Android
+platform folders once:
 
 ```bash
 git clone https://github.com/pronoy656/amar-dokan-app.git
@@ -24,17 +58,47 @@ flutter pub get
 flutter run
 ```
 
-`flutter create` may overwrite `lib/main.dart`, `pubspec.yaml` and this
-README, so the `git checkout` line restores the app code afterwards.
+> ⚠️ `flutter create` may overwrite `lib/main.dart`, `pubspec.yaml` and this
+> README — the `git checkout` line restores the app code afterwards.
 
-Daily run: connect the phone with USB debugging on (or start an emulator),
-then `flutter run`. Save a file for hot reload, or press `r` in the
-terminal; `R` for hot restart.
+**Daily run:** connect the phone (or start an emulator), then `flutter run`.
+Save a file for hot reload, or press `r` in the terminal; `R` for hot restart.
 
-## Structure
+## 🗂️ Structure
 
-- `lib/screens/` — one file per screen
-- `lib/widgets/` — shared widgets (logo)
-- `lib/theme/` — emerald `#0B6350` theme, Hind Siliguri
-- `lib/models/`, `lib/data/` — data shapes and mock data
-- `lib/services/` — API client (later)
+```
+lib/
+├── main.dart                  # App root, onboarding → login → tabs
+├── theme/
+│   └── app_theme.dart         # Emerald theme, Bangla numerals, ScreenHeader
+├── screens/
+│   ├── onboarding_screen.dart # 3 welcome pages, dots, next/skip
+│   ├── login_screen.dart
+│   ├── dashboard_screen.dart
+│   ├── pos_screen.dart
+│   ├── dues_screen.dart       # বাকির খাতা
+│   └── products_screen.dart   # পণ্য ও স্টক
+├── widgets/
+│   └── app_logo.dart          # Logo drawn with CustomPaint
+├── models/
+│   └── shop_models.dart       # Product, CustomerDue
+└── data/
+    └── mock_data.dart         # Mock data until the API is connected
+```
+
+## 🛣️ Roadmap
+
+- [x] UI screens with mock data (onboarding, login, dashboard, POS, dues, products)
+- [ ] API layer on the web backend — token login, dashboard, products, sales, dues
+- [ ] Connect the app to the API (replace mock data)
+- [ ] Barcode scanning in POS
+- [ ] Invoice print / PDF, due reminders, push notifications
+- [ ] Play Store release
+
+---
+
+<div align="center">
+
+Made for the shopkeepers of Bangladesh 🇧🇩
+
+</div>
