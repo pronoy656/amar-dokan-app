@@ -16,7 +16,8 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
+      body: GlassBackground(
+        child: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(24, 64, 24, 24),
           children: [
@@ -65,6 +66,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: AppColors.emerald, fontWeight: FontWeight.w700)),
             ),
           ],
+        ),
         ),
       ),
     );
