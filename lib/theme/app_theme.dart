@@ -146,32 +146,47 @@ class ScreenHeader extends StatelessWidget {
 /// soft yellow / lime / lavender hints behind frosted glass cards, so the
 /// background stays calm and never strains the eyes.
 class GlassBackground extends StatelessWidget {
-  const GlassBackground({super.key, required this.child});
+  const GlassBackground({super.key, required this.child, this.purpleTop = true});
   final Widget child;
+
+  /// From the splash screens on: a light purple tint starts at the
+  /// top-left corner and melts into the cream, taking the edge off the
+  /// yellow-green. The purple at the bottom then feels intentional
+  /// instead of one heavy patch. Never a full purple screen.
+  final bool purpleTop;
   @override
   Widget build(BuildContext context) {
     return Stack(children: [
-      const Positioned.fill(
+      Positioned.fill(
         child: DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Color(0xFFFFF6D8), // whisper of pastel yellow
-                Color(0xFFF0F7DF), // whisper of lime
-                AppColors.cream,
-                Color(0xFFF2EEFB), // whisper of lavender
-              ],
-              stops: [0, .34, .58, 1],
+              colors: purpleTop
+                  ? const [
+                      Color(0xFFECE3FA), // light purple tint, top-left corner
+                      Color(0xFFFAF3E4), // melts into warm cream
+                      AppColors.cream,
+                      Color(0xFFF4F0FC), // faint lavender at the bottom
+                    ]
+                  : const [
+                      Color(0xFFFCF3DC), // whisper of pastel yellow
+                      Color(0xFFF3F8E8), // whisper of lime
+                      AppColors.cream,
+                      Color(0xFFF2EEFB), // whisper of lavender
+                    ],
+              stops: const [0, .32, .62, 1],
             ),
           ),
         ),
       ),
-      const Positioned(top: -90, right: -70, child: _Blob(260, Color(0xFFFBE9A7), 0.45)),
-      const Positioned(top: 180, left: -110, child: _Blob(240, Color(0xFFDCEFC0), 0.5)),
-      const Positioned(bottom: -80, right: -60, child: _Blob(250, Color(0xFFE4DCF7), 0.5)),
-      const Positioned(bottom: 220, left: -90, child: _Blob(170, Color(0xFFF7DCE8), 0.4)),
+      if (purpleTop)
+        const Positioned(top: -120, left: -60, child: _Blob(300, Color(0xFFDCCFF5), 0.55)),
+      const Positioned(top: -90, right: -70, child: _Blob(240, Color(0xFFFBE9A7), 0.28)),
+      const Positioned(top: 220, left: -120, child: _Blob(220, Color(0xFFDCEFC0), 0.3)),
+      Positioned(bottom: -80, right: -60, child: _Blob(250, const Color(0xFFE4DCF7), purpleTop ? 0.32 : 0.5)),
+      const Positioned(bottom: 220, left: -90, child: _Blob(170, Color(0xFFF7DCE8), 0.35)),
       child,
     ]);
   }

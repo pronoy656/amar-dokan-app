@@ -49,6 +49,7 @@ class _RootState extends State<_Root> {
       case _Stage.app:
         return Scaffold(
           body: GlassBackground(
+            purpleTop: true,
             child: SafeArea(
             bottom: false,
             child: IndexedStack(
