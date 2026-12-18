@@ -24,12 +24,19 @@ API is connected to the live Amar Dokan backend.
 | Screen | What it shows |
 |---|---|
 | 👋 Onboarding | 3 welcome pages — স্বাগতম, বাকির খাতা, dashboard ও report; page dots, next / skip |
-| 🔐 Login | Email + password, no shortcut login |
+| 🔐 Login | Owner/staff/admin email + password, plus a second door: **ক্রেতা? আমার বাকি দেখুন** |
+| 📱 Customer flow | Phone number → OTP code → my dues per shop → pay (বিকাশ/নগদ/রকেট/কার্ড) |
 | 🏠 Dashboard | আজকের বিক্রি, মোট বাকি, কম স্টক, সপ্তাহের বিক্রির chart, সাম্প্রতিক বাকি |
 | 🧾 বিক্রি (POS) | Tap a product to add it to the cart, cart summary, complete sale |
 | 📒 বাকির খাতা | Customer dues with phone, last purchase and total due |
 | 📦 পণ্য ও স্টক | Product search, stock levels, low-stock warnings in red |
-| ☰ আরও | Invoice, reports, staff, logout |
+| ☰ আরও (Owner) | Invoices, expenses, reports, staff invite, billing/Pro, shop settings, logout |
+| ☰ আরও (Staff) | Invoices and expenses only — no owner panel, billing or delete |
+| 🛡️ Platform Admin | All shops, totals, Pro vs Free, subscription payments |
+
+Flow: **Splash (3) → Login → role decides the screens.** Owner, staff and
+admin sign in with email + password; customers use phone + OTP and only
+see their own dues. A demo role switch in আরও previews every role's UI.
 
 Bottom navigation: **হোম · পণ্য · বিক্রি · বাকি · আরও**
 
@@ -77,18 +84,25 @@ lib/
 │   ├── dashboard_screen.dart
 │   ├── pos_screen.dart
 │   ├── dues_screen.dart       # বাকির খাতা
-│   └── products_screen.dart   # পণ্য ও স্টক
+│   ├── products_screen.dart   # পণ্য ও স্টক
+│   ├── customer_flow.dart     # Phone → OTP → my dues → pay
+│   ├── owner_screens.dart     # Expenses, reports, invoices
+│   ├── manage_screens.dart    # Staff, billing/Pro, settings
+│   ├── admin_screens.dart     # Platform admin
+│   └── more_screen.dart       # আরও, role-aware + demo role switch
 ├── widgets/
 │   └── app_logo.dart          # Logo drawn with CustomPaint
 ├── models/
-│   └── shop_models.dart       # Product, CustomerDue
+│   ├── shop_models.dart       # Product, CustomerDue
+│   └── roles.dart             # Owner / staff / admin / customer
 └── data/
-    └── mock_data.dart         # Mock data until the API is connected
+    ├── mock_data.dart         # Mock data until the API is connected
+    └── mock_roles_data.dart   # Expenses, staff, admin, customer dues
 ```
 
 ## 🛣️ Roadmap
 
-- [x] UI screens with mock data (onboarding, login, dashboard, POS, dues, products)
+- [x] UI screens with mock data — all role flows (owner, staff, admin, customer)
 - [ ] API layer on the web backend — token login, dashboard, products, sales, dues
 - [ ] Connect the app to the API (replace mock data)
 - [ ] Barcode scanning in POS
