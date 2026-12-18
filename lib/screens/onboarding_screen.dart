@@ -4,7 +4,8 @@ import '../widgets/app_logo.dart';
 import '../widgets/shopkeeper_avatar.dart';
 
 /// Splash/onboarding: Variant B glass in website colours.
-/// 1) logo + avatar + tagline  2) dashboard preview  3) baki khata
+/// 1) logo + avatar + tagline (no floating chips)  2) shopkeeper at his
+/// shop, phone in hand  3) baki khata
 /// Then straight to the dashboard.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, required this.onDone});
@@ -48,7 +49,7 @@ class _State extends State<OnboardingScreen> {
               child: PageView(
                 controller: _c,
                 onPageChanged: (i) => setState(() => _page = i),
-                children: const [_Welcome(), _DashboardPreview(), _Baki()],
+                children: const [_Welcome(), _ShopDay(), _Baki()],
               ),
             ),
             Padding(
@@ -118,42 +119,78 @@ class _Welcome extends StatelessWidget {
       );
 }
 
-class _DashboardPreview extends StatelessWidget {
-  const _DashboardPreview();
+/// Splash 2: no graph card first — the shopkeeper himself, standing in
+/// front of his shop shelves with the phone in his hand. The person
+/// comes before the numbers; the dashboard shows them right after.
+class _ShopDay extends StatelessWidget {
+  const _ShopDay();
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(22, 18, 22, 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Stack(clipBehavior: Clip.none, children: [
-            GlassCard(
-              padding: const EdgeInsets.all(20),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  const Text('আজকের বিক্রি', style: TextStyle(color: AppColors.emerald, fontWeight: FontWeight.w700)),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(color: AppColors.lime, borderRadius: BorderRadius.circular(999)),
-                    child: Text('+${bn(18)}%', style: const TextStyle(color: AppColors.emeraldDark, fontWeight: FontWeight.w800, fontSize: 12)),
-                  ),
-                ]),
-                Text(taka(12450), style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w800, color: AppColors.emeraldDark)),
-                const SizedBox(height: 8),
-                const _Bars(),
-                const SizedBox(height: 14),
-                Row(children: [
-                  Expanded(child: _mini('মোট বাকি', taka(8320), AppColors.danger, AppColors.lavender)),
-                  const SizedBox(width: 12),
-                  Expanded(child: _mini('স্টক', 'সব ঠিক আছে', AppColors.emeraldDark, AppColors.yellowSoft)),
-                ]),
-              ]),
-            ),
-            const Positioned(right: -6, bottom: -52, child: ShopkeeperAvatar(size: 104, pose: AvatarPose.chart)),
-          ]),
-          const SizedBox(height: 52),
-          _headline('প্রতিদিনের হিসাব\nএক নজরে।', 'আজ কত বিক্রি হলো, কোন পণ্য কমছে — ড্যাশবোর্ডেই সব দেখা যায়।'),
+          GlassCard(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+            child: Column(children: [
+              const _Awning(),
+              const SizedBox(height: 14),
+              const _Shelf(),
+              const ShopkeeperAvatar(size: 216, pose: AvatarPose.chart),
+              Container(
+                height: 14,
+                decoration: const BoxDecoration(
+                  color: AppColors.emerald,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
+                ),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 26),
+          _headline('আপনার দোকান,\nএখন আপনার হাতে।',
+              'সকালে দোকান খুলেই ফোনে দেখুন — আজকের বিক্রি, কার বাকি, কোন পণ্য কমছে।'),
         ]),
       );
+}
+
+/// Striped shop awning, same cream/yellow as the logo.
+class _Awning extends StatelessWidget {
+  const _Awning();
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        for (var i = 0; i < 7; i++)
+          Expanded(
+            child: Container(
+              height: 16,
+              decoration: BoxDecoration(
+                color: i.isEven ? AppColors.yellow : Colors.white.withValues(alpha: 0.9),
+                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(9)),
+              ),
+            ),
+          ),
+      ]);
+}
+
+/// One quiet shelf of jars behind the shopkeeper — a shop, not a chart.
+class _Shelf extends StatelessWidget {
+  const _Shelf();
+  @override
+  Widget build(BuildContext context) {
+    const jars = [AppColors.yellowSoft, AppColors.lime, AppColors.lavender, AppColors.pinkSoft, AppColors.yellowSoft];
+    return Column(children: [
+      Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, crossAxisAlignment: CrossAxisAlignment.end, children: [
+        for (var i = 0; i < jars.length; i++)
+          Container(
+            width: 34,
+            height: 38.0 + (i % 3) * 8,
+            decoration: BoxDecoration(
+              color: jars[i].withValues(alpha: 0.9),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
+            ),
+          ),
+      ]),
+      Container(height: 5, decoration: BoxDecoration(color: AppColors.emerald.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(4))),
+    ]);
+  }
 }
 
 class _Baki extends StatelessWidget {
@@ -191,15 +228,6 @@ class _Baki extends StatelessWidget {
       );
 }
 
-Widget _mini(String label, String value, Color color, Color bg) => Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: bg.withValues(alpha: 0.75), borderRadius: BorderRadius.circular(18)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
-        Text(value, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: color)),
-      ]),
-    );
-
 Widget _due(String initial, String name, String when, double amount, Color bg) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
@@ -219,35 +247,3 @@ Widget _due(String initial, String name, String when, double amount, Color bg) =
         Text(taka(amount), style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.danger)),
       ]),
     );
-
-class _Bars extends StatelessWidget {
-  const _Bars();
-  @override
-  Widget build(BuildContext context) {
-    const heights = [26.0, 40.0, 32.0, 52.0, 44.0, 62.0, 78.0];
-    const days = ['শনি', 'রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'আজ'];
-    return Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-      for (var i = 0; i < heights.length; i++)
-        Expanded(
-          child: Column(children: [
-            Container(
-              height: heights[i],
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.bottomCenter,
-                  end: Alignment.topCenter,
-                  colors: i == heights.length - 1
-                      ? [AppColors.emerald, const Color(0xFF0E7A5F)]
-                      : [const Color(0xFFD8F0BC), const Color(0xFFB9E28E)],
-                ),
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(days[i], style: const TextStyle(fontSize: 11, color: AppColors.muted)),
-          ]),
-        ),
-    ]);
-  }
-}
