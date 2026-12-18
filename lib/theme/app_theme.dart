@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -149,7 +150,7 @@ class GlassBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Stack(children: [
-      const Positioned.fill(child: ColoredBox(color: AppColors.cream)),
+      const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft,end: Alignment.bottomRight,colors:[Color(0xFFFFE98A),Color(0xFFCDEFA3),AppColors.cream,Color(0xFFD9CFF5)],stops:[0,.34,.58,1])))),
       const Positioned(top: -90, right: -70, child: _Blob(260, Color(0xFFF6D34A))),
       const Positioned(top: 180, left: -110, child: _Blob(240, Color(0xFFCDEFA3))),
       const Positioned(bottom: -80, right: -60, child: _Blob(250, Color(0xFFD9CFF5))),
@@ -170,7 +171,7 @@ class _Blob extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           gradient: RadialGradient(colors: [
-            color.withValues(alpha: 0.55),
+            color.withValues(alpha: 0.85),
             color.withValues(alpha: 0.0),
           ]),
         ),
@@ -185,10 +186,14 @@ class GlassCard extends StatelessWidget {
   final double radius;
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.62),
+        color: Colors.white.withValues(alpha: 0.48),
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: Colors.white.withValues(alpha: 0.85), width: 1.2),
         boxShadow: [
@@ -196,6 +201,8 @@ class GlassCard extends StatelessWidget {
         ],
       ),
       child: child,
+        ),
+      ),
     );
   }
 }

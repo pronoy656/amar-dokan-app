@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/dues_screen.dart';
@@ -147,10 +148,14 @@ class _FloatingNavBar extends StatelessWidget {
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
-        child: Container(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(999),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+            child: Container(
           height: 74,
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.72),
+            color: Colors.white.withValues(alpha: 0.52),
             borderRadius: BorderRadius.circular(999),
             border: Border.all(color: Colors.white.withValues(alpha: 0.9), width: 1.2),
             boxShadow: [
@@ -160,6 +165,8 @@ class _FloatingNavBar extends StatelessWidget {
           child: Row(children: [
             for (var i = 0; i < _navItems.length; i++) Expanded(child: _tab(i)),
           ]),
+            ),
+          ),
         ),
       ),
     );
