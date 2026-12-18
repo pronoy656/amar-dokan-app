@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'models/roles.dart';
 import 'screens/admin_screens.dart';
+import 'screens/choose_role_screen.dart';
 import 'screens/customer_flow.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/more_screen.dart';
@@ -28,7 +29,7 @@ class AmarDokanApp extends StatelessWidget {
   }
 }
 
-enum _Stage { onboarding, login, customer, app }
+enum _Stage { onboarding, chooseRole, login, customer, app }
 
 class _Root extends StatefulWidget {
   const _Root();
@@ -47,15 +48,20 @@ class _RootState extends State<_Root> {
     switch (_stage) {
       case _Stage.onboarding:
         return OnboardingScreen(
-            onDone: () => setState(() => _stage = _Stage.login));
+            onDone: () => setState(() => _stage = _Stage.chooseRole));
+      case _Stage.chooseRole:
+        return ChooseRoleScreen(
+          onOwner: () => setState(() => _stage = _Stage.login),
+          onUser: () => setState(() => _stage = _Stage.customer),
+        );
       case _Stage.login:
         return LoginScreen(
           onLogin: () => setState(() => _stage = _Stage.app),
-          onCustomer: () => setState(() => _stage = _Stage.customer),
+          onBack: () => setState(() => _stage = _Stage.chooseRole),
         );
       case _Stage.customer:
         return CustomerFlow(
-            onExit: () => setState(() => _stage = _Stage.login));
+            onExit: () => setState(() => _stage = _Stage.chooseRole));
       case _Stage.app:
         return Scaffold(
           body: GlassBackground(
@@ -99,7 +105,7 @@ class _RootState extends State<_Root> {
   }
 
   void _logout() => setState(() {
-        _stage = _Stage.login;
+        _stage = _Stage.chooseRole;
         _index = 0;
       });
 

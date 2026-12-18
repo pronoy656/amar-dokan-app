@@ -24,8 +24,9 @@ API is connected to the live Amar Dokan backend.
 | Screen | What it shows |
 |---|---|
 | 👋 Onboarding | 3 welcome pages — স্বাগতম, বাকির খাতা, dashboard ও report; page dots, next / skip |
-| 🔐 Login | Owner/staff/admin email + password, plus a second door: **ক্রেতা? আমার বাকি দেখুন** |
-| 📱 Customer flow | Phone number → OTP code → my dues per shop → pay (বিকাশ/নগদ/রকেট/কার্ড) |
+| 👥 Choose role | After splash: two big cards — **দোকানদার** or **ক্রেতা** |
+| 🔐 Owner login | দোকানদার: email + password → dashboard |
+| 📱 Customer flow | ক্রেতা: email → OTP code → my dues per shop → pay (বিকাশ/নগদ/রকেট/কার্ড) |
 | 🏠 Dashboard | আজকের বিক্রি, মোট বাকি, কম স্টক, সপ্তাহের বিক্রির chart, সাম্প্রতিক বাকি |
 | 🧾 বিক্রি (POS) | Tap a product to add it to the cart, cart summary, complete sale |
 | 📒 বাকির খাতা | Customer dues with phone, last purchase and total due |
@@ -34,9 +35,9 @@ API is connected to the live Amar Dokan backend.
 | ☰ আরও (Staff) | Invoices and expenses only — no owner panel, billing or delete |
 | 🛡️ Platform Admin | All shops, totals, Pro vs Free, subscription payments |
 
-Flow: **Splash (3) → Login → role decides the screens.** Owner, staff and
-admin sign in with email + password; customers use phone + OTP and only
-see their own dues. A demo role switch in আরও previews every role's UI.
+Flow: **Splash (3) → Choose role (দোকানদার / ক্রেতা) → separate paths.**
+দোকানদার signs in with email + password and lands on the dashboard;
+ক্রেতা enters email, gets an OTP code, and only sees their own dues. A demo role switch in আরও previews every role's UI.
 
 Bottom navigation: **হোম · পণ্য · বিক্রি · বাকি · আরও**
 
@@ -75,11 +76,12 @@ Save a file for hot reload, or press `r` in the terminal; `R` for hot restart.
 
 ```
 lib/
-├── main.dart                  # App root, onboarding → login → tabs
+├── main.dart                  # App root, onboarding → choose role → login / OTP → tabs
 ├── theme/
 │   └── app_theme.dart         # Emerald theme, Bangla numerals, ScreenHeader
 ├── screens/
 │   ├── onboarding_screen.dart # 3 welcome pages, dots, next/skip
+│   ├── choose_role_screen.dart
 │   ├── login_screen.dart
 │   ├── dashboard_screen.dart
 │   ├── pos_screen.dart
