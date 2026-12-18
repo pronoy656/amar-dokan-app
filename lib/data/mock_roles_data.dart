@@ -88,3 +88,51 @@ const mockAdminPayments = <AdminPayment>[
   AdminPayment('মা-বাবার দোয়া স্টোর', 499, 'নগদ', 'গতকাল'),
   AdminPayment('রহিম স্টোর', 850, 'বাকি পরিশোধ', '২ দিন আগে'),
 ];
+
+/// Customer home: who is signed in (demo).
+class CustomerProfile {
+  const CustomerProfile(this.name, this.email, this.phone, this.area);
+  final String name;
+  final String email;
+  final String phone;
+  final String area;
+}
+
+const mockCustomer = CustomerProfile(
+    'করিম মিয়া', 'karim@email.com', '01712-345678', 'মিরপুর ১০, ঢাকা');
+
+/// A payment the customer made, with its generated invoice.
+class PaymentRecord {
+  const PaymentRecord(
+      this.invoiceNo, this.shop, this.amount, this.method, this.when, this.status);
+  final String invoiceNo;
+  final String shop;
+  final double amount;
+  final String method;
+  final String when;
+  final String status; // পরিশোধিত / প্রক্রিয়াধীন
+}
+
+const mockPaymentHistory = <PaymentRecord>[
+  PaymentRecord('PAY-2081', 'রহিম স্টোর', 500, 'বিকাশ', '২ দিন আগে', 'পরিশোধিত'),
+  PaymentRecord('PAY-2074', 'জনতা জেনারেল স্টোর', 300, 'নগদ', 'গত সপ্তাহে', 'পরিশোধিত'),
+  PaymentRecord('PAY-2060', 'রহিম স্টোর', 650, 'রকেট', '২ সপ্তাহ আগে', 'পরিশোধিত'),
+];
+
+class CustomerNotification {
+  const CustomerNotification(this.title, this.body, this.when, this.unread, this.kind);
+  final String title;
+  final String body;
+  final String when;
+  final bool unread;
+  final String kind; // বাকি / পরিশোধ / অফার
+}
+
+const mockCustomerNotifications = <CustomerNotification>[
+  CustomerNotification('রহিম স্টোরে নতুন বাকি যোগ হয়েছে',
+      'চাল ৫ কেজিসহ মোট ৳৮৫০ বাকি হয়েছে।', 'আজ', true, 'বাকি'),
+  CustomerNotification('পরিশোধ সফল হয়েছে',
+      'রহিম স্টোরে বিকাশে ৳৫০০ পরিশোধ হয়েছে। ইনভয়েস PAY-2081', '২ দিন আগে', true, 'পরিশোধ'),
+  CustomerNotification('বাকি মনে করিয়ে দেওয়া',
+      'জনতা জেনারেল স্টোরে ৳৪২০ বাকি আছে।', '৩ দিন আগে', false, 'বাকি'),
+];
