@@ -239,7 +239,7 @@ class _Bars extends StatelessWidget {
                   end: Alignment.topCenter,
                   colors: i == heights.length - 1
                       ? [AppColors.emerald, const Color(0xFF0E7A5F)]
-                      : [const Color(0xFFCDEFA3), const Color(0xFFA8E063)],
+                      : [const Color(0xFFD8F0BC), const Color(0xFFB9E28E)],
                 ),
                 borderRadius: BorderRadius.circular(8),
               ),

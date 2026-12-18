@@ -11,8 +11,8 @@ class AppColors {
   static const yellowSoft = Color(0xFFFFF3C4);
   static const lavender = Color(0xFFEDE9FE);
   static const lime = Color(0xFFECFCCB);
-  static const limeBar = Color(0xFFB7E58C);
-  static const limeBarStrong = Color(0xFF8FD14F);
+  static const limeBar = Color(0xFFC4E8A6);
+  static const limeBarStrong = Color(0xFFA5D977);
   static const pinkSoft = Color(0xFFFDECEC);
   static const ink = Color(0xFF1C2420);
   static const muted = Color(0xFF68756E);
@@ -142,28 +142,46 @@ class ScreenHeader extends StatelessWidget {
   }
 }
 
-/// Website palette (landing): warm cream base with pastel yellow / lime /
-/// lavender blobs behind frosted glass cards (Variant B glass, website colours).
+/// Website palette (landing), softened: gentle pastel cream base with very
+/// soft yellow / lime / lavender hints behind frosted glass cards, so the
+/// background stays calm and never strains the eyes.
 class GlassBackground extends StatelessWidget {
   const GlassBackground({super.key, required this.child});
   final Widget child;
   @override
   Widget build(BuildContext context) {
     return Stack(children: [
-      const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft,end: Alignment.bottomRight,colors:[Color(0xFFFFE98A),Color(0xFFCDEFA3),AppColors.cream,Color(0xFFD9CFF5)],stops:[0,.34,.58,1])))),
-      const Positioned(top: -90, right: -70, child: _Blob(260, Color(0xFFF6D34A))),
-      const Positioned(top: 180, left: -110, child: _Blob(240, Color(0xFFCDEFA3))),
-      const Positioned(bottom: -80, right: -60, child: _Blob(250, Color(0xFFD9CFF5))),
-      const Positioned(bottom: 220, left: -90, child: _Blob(170, Color(0xFFF9C6DE))),
+      const Positioned.fill(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xFFFFF6D8), // whisper of pastel yellow
+                Color(0xFFF0F7DF), // whisper of lime
+                AppColors.cream,
+                Color(0xFFF2EEFB), // whisper of lavender
+              ],
+              stops: [0, .34, .58, 1],
+            ),
+          ),
+        ),
+      ),
+      const Positioned(top: -90, right: -70, child: _Blob(260, Color(0xFFFBE9A7), 0.45)),
+      const Positioned(top: 180, left: -110, child: _Blob(240, Color(0xFFDCEFC0), 0.5)),
+      const Positioned(bottom: -80, right: -60, child: _Blob(250, Color(0xFFE4DCF7), 0.5)),
+      const Positioned(bottom: 220, left: -90, child: _Blob(170, Color(0xFFF7DCE8), 0.4)),
       child,
     ]);
   }
 }
 
 class _Blob extends StatelessWidget {
-  const _Blob(this.size, this.color);
+  const _Blob(this.size, this.color, this.alpha);
   final double size;
   final Color color;
+  final double alpha;
   @override
   Widget build(BuildContext context) => Container(
         width: size,
@@ -171,7 +189,7 @@ class _Blob extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           gradient: RadialGradient(colors: [
-            color.withValues(alpha: 0.85),
+            color.withValues(alpha: alpha),
             color.withValues(alpha: 0.0),
           ]),
         ),
@@ -193,7 +211,7 @@ class GlassCard extends StatelessWidget {
         child: Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.48),
+        color: Colors.white.withValues(alpha: 0.58),
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: Colors.white.withValues(alpha: 0.85), width: 1.2),
         boxShadow: [
