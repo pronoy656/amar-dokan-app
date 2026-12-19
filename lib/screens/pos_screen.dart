@@ -114,7 +114,7 @@ class _PosScreenState extends State<PosScreen> {
                       child: Row(
                         children: [
                           Expanded(
-                              child: Text('${p.name} × ${bn(_cart[p.id])}')),
+                              child: Text('${p.name} × ${bn(_cart[p.id]!)}')),
                           Text(taka(p.price * _cart[p.id]!),
                               style:
                                   const TextStyle(fontWeight: FontWeight.w700)),
