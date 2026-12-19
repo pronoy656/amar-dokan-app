@@ -124,21 +124,75 @@ class _VillagePainter extends CustomPainter {
       paint.style = PaintingStyle.fill;
     }
 
+    // Distant tree line (layered silhouettes for depth)
+    paint.color = p.hillFar.withValues(alpha: 0.75);
+    for (var i = 0; i < 14; i++) {
+      final x = w * (i / 13);
+      final r = 13.0 + (i % 3) * 5;
+      canvas.drawCircle(Offset(x, h * 0.575 - (i % 2) * 5), r, paint);
+    }
+    // Morning mist band
+    if (part == DayPart.morning) {
+      paint.color = Colors.white.withValues(alpha: 0.30);
+      canvas.drawRect(Rect.fromLTWH(0, h * 0.54, w, h * 0.07), paint);
+    }
+
     // Far hill + near hill
     paint.color = p.hillFar;
     canvas.drawPath(_hill(w, h, 0.58, 26), paint);
     paint.color = p.hillNear;
     canvas.drawPath(_hill(w, h, 0.70, 20), paint);
 
-    // Trees on hills
+    // Trees on hills: round trees + tall palms for a real village feel
     _tree(canvas, p, Offset(w * 0.08, h * 0.66), 1.0);
     _tree(canvas, p, Offset(w * 0.92, h * 0.64), 1.15);
     _tree(canvas, p, Offset(w * 0.66, h * 0.70), 0.8);
+    _tree(canvas, p, Offset(w * 0.34, h * 0.68), 0.7);
+    _palm(canvas, p, Offset(w * 0.55, h * 0.72), 1.0);
+    _palm(canvas, p, Offset(w * 0.04, h * 0.80), 1.25);
+    _palm(canvas, p, Offset(w * 0.97, h * 0.82), 1.1);
+    // Banana leaves cluster
+    _bush(canvas, p, Offset(w * 0.24, h * 0.80), 1.0);
+    _bush(canvas, p, Offset(w * 0.84, h * 0.78), 0.85);
 
-    // Houses (tin roof village homes + one shop)
-    _house(canvas, p, Offset(w * 0.16, h * 0.86), 74, 52, shop: true);
-    _house(canvas, p, Offset(w * 0.46, h * 0.88), 62, 44);
-    _house(canvas, p, Offset(w * 0.72, h * 0.86), 68, 48);
+    // Houses (tin roof village homes + one shop), varied sizes/depth
+    _house(canvas, p, Offset(w * 0.60, h * 0.80), 46, 34);
+    _house(canvas, p, Offset(w * 0.16, h * 0.88), 82, 58, shop: true);
+    _house(canvas, p, Offset(w * 0.46, h * 0.90), 68, 50);
+    _house(canvas, p, Offset(w * 0.74, h * 0.88), 76, 54);
+    // Haystack beside the shop
+    paint.color = const Color(0xFFE3B95B);
+    final hay = Path()
+      ..moveTo(w * 0.30, h * 0.90)
+      ..quadraticBezierTo(w * 0.335, h * 0.78, w * 0.37, h * 0.90)
+      ..close();
+    canvas.drawPath(hay, paint);
+    paint
+      ..color = const Color(0xFFC9973F)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6;
+    for (var i = 0; i < 4; i++) {
+      canvas.drawArc(
+          Rect.fromCenter(center: Offset(w * 0.335, h * 0.90), width: 34 - i * 6, height: 30 - i * 5),
+          math.pi, math.pi, false, paint);
+    }
+    paint.style = PaintingStyle.fill;
+    // Dirt path from shop to foreground
+    paint.color = const Color(0xFFE8D3AC).withValues(alpha: 0.9);
+    final path = Path()
+      ..moveTo(w * 0.14, h * 0.90)
+      ..lineTo(w * 0.20, h * 0.90)
+      ..lineTo(w * 0.30, h)
+      ..lineTo(w * 0.08, h)
+      ..close();
+    canvas.drawPath(path, paint);
+    // Bamboo fence along the field edge
+    paint.color = const Color(0xFF9A7B4F);
+    for (var i = 0; i < 18; i++) {
+      final x = w * (0.40 + i * 0.033);
+      canvas.drawRect(Rect.fromLTWH(x, h * 0.885, 3, 15), paint);
+    }
+    canvas.drawRect(Rect.fromLTWH(w * 0.40, h * 0.895, w * 0.57, 3), paint);
 
     // Paddy field foreground with rows
     paint.color = p.field;
@@ -153,10 +207,49 @@ class _VillagePainter extends CustomPainter {
     }
     paint.style = PaintingStyle.fill;
 
-    // Pond reflection strip
-    paint.color = p.pond.withValues(alpha: 0.85);
+    // Pond with reflection, ripples and a small boat
+    paint.color = p.pond.withValues(alpha: 0.92);
     canvas.drawOval(Rect.fromCenter(
-        center: Offset(w * 0.86, h * 0.93), width: w * 0.26, height: 16), paint);
+        center: Offset(w * 0.84, h * 0.945), width: w * 0.30, height: 22), paint);
+    paint
+      ..color = Colors.white.withValues(alpha: 0.45)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6;
+    canvas.drawOval(Rect.fromCenter(
+        center: Offset(w * 0.80, h * 0.945), width: w * 0.16, height: 10), paint);
+    canvas.drawOval(Rect.fromCenter(
+        center: Offset(w * 0.90, h * 0.955), width: w * 0.10, height: 7), paint);
+    paint.style = PaintingStyle.fill;
+    // Boat
+    paint.color = const Color(0xFF7A4A2B);
+    final boat = Path()
+      ..moveTo(w * 0.80, h * 0.935)
+      ..lineTo(w * 0.875, h * 0.935)
+      ..lineTo(w * 0.86, h * 0.95)
+      ..lineTo(w * 0.815, h * 0.95)
+      ..close();
+    canvas.drawPath(boat, paint);
+    canvas.drawRect(Rect.fromLTWH(w * 0.832, h * 0.905, 3, h * 0.032), paint);
+    paint.color = const Color(0xFFFFF6E5);
+    final sail = Path()
+      ..moveTo(w * 0.84, h * 0.907)
+      ..lineTo(w * 0.84, h * 0.933)
+      ..lineTo(w * 0.862, h * 0.933)
+      ..close();
+    canvas.drawPath(sail, paint);
+    // Foreground grass tufts + tiny flowers
+    paint.color = p.tree;
+    for (var i = 0; i < 26; i++) {
+      final x = w * ((i * 37 % 100) / 100);
+      final y = h * (0.965 + (i % 3) * 0.012);
+      canvas.drawLine(Offset(x, y), Offset(x - 3, y - 9), paint..strokeWidth = 2..style = PaintingStyle.stroke);
+      canvas.drawLine(Offset(x, y), Offset(x + 3, y - 10), paint);
+    }
+    paint.style = PaintingStyle.fill;
+    for (var i = 0; i < 10; i++) {
+      paint.color = i.isEven ? const Color(0xFFFFD34D) : const Color(0xFFFF9FB2);
+      canvas.drawCircle(Offset(w * ((i * 53 % 95) / 100 + 0.02), h * 0.972), 2.6, paint);
+    }
   }
 
   Path _hill(double w, double h, double base, double amp) {
@@ -189,11 +282,54 @@ class _VillagePainter extends CustomPainter {
     canvas.drawCircle(base + Offset(14 * s, -14 * s), 13 * s, paint);
   }
 
+  void _palm(Canvas canvas, _Palette p, Offset base, double s) {
+    final paint = Paint()
+      ..color = const Color(0xFF7A5A38)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5 * s
+      ..strokeCap = StrokeCap.round;
+    final top = base + Offset(10 * s, -64 * s);
+    canvas.drawPath(
+        Path()
+          ..moveTo(base.dx, base.dy)
+          ..quadraticBezierTo(base.dx + 2 * s, base.dy - 34 * s, top.dx, top.dy),
+        paint);
+    paint
+      ..color = p.tree
+      ..strokeWidth = 4 * s;
+    for (final a in [-2.6, -2.0, -1.4, -0.8, -0.2]) {
+      final end = top + Offset(math.cos(a) * 34 * s, math.sin(a) * 20 * s + 12 * s);
+      canvas.drawPath(
+          Path()
+            ..moveTo(top.dx, top.dy)
+            ..quadraticBezierTo(top.dx + math.cos(a) * 20 * s,
+                top.dy + math.sin(a) * 18 * s - 8 * s, end.dx, end.dy),
+          paint);
+    }
+    paint.style = PaintingStyle.fill;
+    paint.color = const Color(0xFF8A6A3B);
+    canvas.drawCircle(top + Offset(-4 * s, 4 * s), 4 * s, paint);
+    canvas.drawCircle(top + Offset(4 * s, 5 * s), 4 * s, paint);
+  }
+
+  void _bush(Canvas canvas, _Palette p, Offset base, double s) {
+    final paint = Paint()..color = p.tree;
+    canvas.drawCircle(base, 15 * s, paint);
+    canvas.drawCircle(base + Offset(-14 * s, 5 * s), 11 * s, paint);
+    canvas.drawCircle(base + Offset(14 * s, 5 * s), 11 * s, paint);
+    paint.color = Colors.white.withValues(alpha: 0.16);
+    canvas.drawCircle(base + Offset(-5 * s, -6 * s), 7 * s, paint);
+  }
+
   void _house(Canvas canvas, _Palette p, Offset bottomCenter, double w, double h,
       {bool shop = false}) {
     final paint = Paint();
     final left = bottomCenter.dx - w / 2;
     final top = bottomCenter.dy - h;
+    // Ground shadow
+    paint.color = Colors.black.withValues(alpha: 0.14);
+    canvas.drawOval(Rect.fromCenter(
+        center: Offset(bottomCenter.dx, bottomCenter.dy + 3), width: w * 1.15, height: 12), paint);
     // Wall
     paint.color = p.wall;
     canvas.drawRRect(
@@ -208,6 +344,17 @@ class _VillagePainter extends CustomPainter {
       ..lineTo(left + w + 7, top + 16)
       ..close();
     canvas.drawPath(roof, paint);
+    // Tin roof ridge lines
+    paint
+      ..color = Colors.white.withValues(alpha: 0.22)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6;
+    for (var i = 1; i < 5; i++) {
+      final t = i / 5;
+      canvas.drawLine(Offset(left - 7 + (w + 14) * t * 0.5, top + 16 - 24 * t),
+          Offset(bottomCenter.dx + (w / 2 + 7) * t, top + 16), paint);
+    }
+    paint.style = PaintingStyle.fill;
     // Door + window (warm light at evening/night)
     final lit = part == DayPart.evening || part == DayPart.night;
     paint.color = const Color(0xFF5A3A26);
