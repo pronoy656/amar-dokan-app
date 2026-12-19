@@ -3,6 +3,7 @@ import '../data/mock_roles_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_logo.dart';
 import '../widgets/customer_nav_bar.dart';
+import '../widgets/store_illustration.dart' show CustomerAvatar;
 import 'customer_more.dart';
 import 'customer_pay.dart';
 

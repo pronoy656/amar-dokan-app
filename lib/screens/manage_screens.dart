@@ -150,14 +150,14 @@ class BillingScreen extends StatelessWidget {
             const Text('পরিশোধের ইতিহাস',
                 style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800)),
             const SizedBox(height: 12),
-            for (final (when, method) in [
+            for (final (date, method) in [
               ('১৬ ডিসেম্বর ২০২৬', 'বিকাশ'),
               ('১৬ নভেম্বর ২০২৬', 'বিকাশ'),
             ])
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Row(children: [
-                  Expanded(child: Text('$when · $method')),
+                  Expanded(child: Text('$date · $method')),
                   const Text('৳৪৯৯',
                       style: TextStyle(fontWeight: FontWeight.w800)),
                 ]),
