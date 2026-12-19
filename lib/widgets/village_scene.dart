@@ -155,11 +155,26 @@ class _VillagePainter extends CustomPainter {
     _bush(canvas, p, Offset(w * 0.24, h * 0.80), 1.0);
     _bush(canvas, p, Offset(w * 0.84, h * 0.78), 0.85);
 
-    // Houses (tin roof village homes + one shop), varied sizes/depth
-    _house(canvas, p, Offset(w * 0.60, h * 0.80), 46, 34);
-    _house(canvas, p, Offset(w * 0.16, h * 0.88), 82, 58, shop: true);
-    _house(canvas, p, Offset(w * 0.46, h * 0.90), 68, 50);
-    _house(canvas, p, Offset(w * 0.74, h * 0.88), 76, 54);
+    // Houses: composition differs by time of day, not just colours.
+    switch (part) {
+      case DayPart.morning: // river village waking up, shop left
+        _house(canvas, p, Offset(w * 0.18, h * 0.88), 82, 58, shop: true);
+        _house(canvas, p, Offset(w * 0.52, h * 0.86), 62, 46);
+        _house(canvas, p, Offset(w * 0.78, h * 0.82), 48, 36);
+      case DayPart.afternoon: // busy market row, shop centre
+        _house(canvas, p, Offset(w * 0.14, h * 0.84), 56, 42);
+        _house(canvas, p, Offset(w * 0.48, h * 0.90), 96, 64, shop: true);
+        _house(canvas, p, Offset(w * 0.84, h * 0.84), 56, 42);
+      case DayPart.evening: // homes with lit windows, shop right
+        _house(canvas, p, Offset(w * 0.16, h * 0.86), 66, 50);
+        _house(canvas, p, Offset(w * 0.46, h * 0.82), 50, 38);
+        _house(canvas, p, Offset(w * 0.80, h * 0.90), 84, 60, shop: true);
+      case DayPart.night: // quiet homes under moon, no shop awning focus
+        _house(canvas, p, Offset(w * 0.22, h * 0.88), 72, 54);
+        _house(canvas, p, Offset(w * 0.58, h * 0.84), 58, 44);
+        _house(canvas, p, Offset(w * 0.84, h * 0.88), 64, 48);
+    }
+    _partExtras(canvas, p, w, h);
     // Haystack beside the shop
     paint.color = const Color(0xFFE3B95B);
     final hay = Path()
@@ -249,6 +264,35 @@ class _VillagePainter extends CustomPainter {
     for (var i = 0; i < 10; i++) {
       paint.color = i.isEven ? const Color(0xFFFFD34D) : const Color(0xFFFF9FB2);
       canvas.drawCircle(Offset(w * ((i * 53 % 95) / 100 + 0.02), h * 0.972), 2.6, paint);
+    }
+  }
+
+  void _partExtras(Canvas canvas, _Palette p, double w, double h) {
+    final paint = Paint();
+    switch (part) {
+      case DayPart.morning: // mist layers + rooster silhouette on fence
+        paint.color = Colors.white.withValues(alpha: 0.35);
+        canvas.drawRect(Rect.fromLTWH(0, h * 0.62, w, h * 0.05), paint);
+        canvas.drawRect(Rect.fromLTWH(0, h * 0.72, w, h * 0.04), paint);
+      case DayPart.afternoon: // market umbrellas
+        for (final x in [0.30, 0.66]) {
+          paint.color = const Color(0xFFE4572E);
+          canvas.drawArc(Rect.fromCenter(center: Offset(w*x, h*0.86), width: 54, height: 30), 3.14, 3.14, true, paint);
+          paint.color = const Color(0xFF6B4A2F);
+          canvas.drawRect(Rect.fromLTWH(w*x-1.5, h*0.86, 3, 20), paint);
+        }
+      case DayPart.evening: // hanging lamps with glow
+        for (final x in [0.28, 0.62]) {
+          paint.color = const Color(0xFFFFC94D).withValues(alpha: 0.30);
+          canvas.drawCircle(Offset(w*x, h*0.80), 20, paint);
+          paint.color = const Color(0xFFFFC94D);
+          canvas.drawCircle(Offset(w*x, h*0.80), 6, paint);
+        }
+      case DayPart.night: // fireflies
+        paint.color = const Color(0xFFFFE98A);
+        for (var i = 0; i < 18; i++) {
+          canvas.drawCircle(Offset(w*((i*47%90)/100+0.05), h*(0.66+(i%5)*0.05)), 2.2, paint);
+        }
     }
   }
 
