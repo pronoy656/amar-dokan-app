@@ -70,7 +70,7 @@ class _State extends State<OnboardingScreen> {
                   onPressed: widget.onDone,
                   child: const Text('এড়িয়ে যান',
                       style: TextStyle(
-                          color: AppColors.emerald,
+                          color: Color(0xFF6C3CE9),
                           fontWeight: FontWeight.w700)),
                 ),
               ),
@@ -93,7 +93,7 @@ class _State extends State<OnboardingScreen> {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(999),
                     color: i == _page
-                        ? AppColors.emerald
+                        ? const Color(0xFF6C3CE9)
                         : Colors.white.withValues(alpha: 0.75),
                     border: Border.all(
                         color: Colors.white.withValues(alpha: 0.9)),
@@ -114,7 +114,7 @@ class _State extends State<OnboardingScreen> {
   }
 }
 
-/// Deep emerald gradient pill, same as the owner-home nav pill.
+/// Original splash button: solid purple from the reference design.
 class _PillButton extends StatelessWidget {
   const _PillButton({required this.label, required this.onTap});
   final String label;
@@ -124,15 +124,11 @@ class _PillButton extends StatelessWidget {
     return Container(
       height: 56,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF0E7A5F), AppColors.emerald, AppColors.emeraldDark],
-        ),
+        color: const Color(0xFF6C3CE9),
         borderRadius: BorderRadius.circular(999),
         boxShadow: [
           BoxShadow(
-            color: AppColors.emerald.withValues(alpha: 0.38),
+            color: const Color(0xFF6C3CE9).withValues(alpha: 0.38),
             blurRadius: 14,
             offset: const Offset(0, 5),
           ),
