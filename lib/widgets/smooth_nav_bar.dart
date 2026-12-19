@@ -12,7 +12,7 @@ class SmoothNavItem {
   final String label;
 }
 
-/// Frosted floating nav with a soft expanding emerald pill.
+/// Frosted floating nav with a soft expanding deep purple pill.
 /// The wide pill (icon + label inside) glides between tabs
 /// (AnimatedPositioned); inactive tabs stay quiet and muted.
 class SmoothNavBar extends StatefulWidget {
@@ -85,7 +85,7 @@ class _SmoothNavBarState extends State<SmoothNavBar> {
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                                 colors: [
-                                  Color(0xFF0E7A5F),
+                                  AppColors.purpleLight,
                                   AppColors.emerald,
                                   AppColors.emeraldDark,
                                 ],

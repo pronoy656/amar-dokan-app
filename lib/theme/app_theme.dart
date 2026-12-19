@@ -4,10 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
-  static const emerald = Color(0xFF0B6350);
-  static const emeraldDark = Color(0xFF074A3C);
+  /// Primary accent is now purple across the whole app (splash button
+  /// purple), mixed through nav, buttons, cards and section accents.
+  /// The old `emerald` names stay as aliases so every screen picks the
+  /// new colour up without a rename sweep.
+  static const purple = Color(0xFF6C3CE9);
+  static const purpleLight = Color(0xFF8B5CF6);
+  static const purpleDark = Color(0xFF3B1470);
+  static const emerald = purple;
+  static const emeraldDark = purpleDark;
   static const cream = Color(0xFFF3EAD8);
-  static const border = Color(0xFFE7DFC8);
+  static const border = Color(0xFFE3D9F5);
   static const yellow = Color(0xFFF6D34A);
   static const yellowSoft = Color(0xFFFFF3C4);
   static const lavender = Color(0xFFEDE9FE);
@@ -15,8 +22,8 @@ class AppColors {
   static const limeBar = Color(0xFFC4E8A6);
   static const limeBarStrong = Color(0xFFA5D977);
   static const pinkSoft = Color(0xFFFDECEC);
-  static const ink = Color(0xFF1C2420);
-  static const muted = Color(0xFF68756E);
+  static const ink = Color(0xFF221A33);
+  static const muted = Color(0xFF6E6484);
   static const danger = Color(0xFFDC2626);
 }
 
@@ -80,7 +87,7 @@ ThemeData buildAppTheme() {
       backgroundColor: Colors.white,
       elevation: 0,
       height: 68,
-      indicatorColor: AppColors.lime,
+      indicatorColor: AppColors.lavender,
       indicatorShape:
           RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       labelTextStyle: WidgetStateProperty.resolveWith(
