@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../data/mock_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/shopkeeper_avatar.dart';
+import '../widgets/village_scene.dart' show dayGreeting, dayPartNow;
 
 /// Dashboard: Variant B glass cards/chart in website colours.
 class DashboardScreen extends StatelessWidget {
@@ -16,7 +17,7 @@ class DashboardScreen extends StatelessWidget {
         Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('শুভ সকাল', style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600)),
+              Text(dayGreeting(dayPartNow()), style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600)),
               Text('ডেমো জেনারেল স্টোর',
                   style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800, color: AppColors.emeraldDark)),
             ]),
@@ -29,6 +30,7 @@ class DashboardScreen extends StatelessWidget {
         ]),
         const SizedBox(height: 18),
         GlassCard(
+          tint: AppColors.lavender,
           padding: const EdgeInsets.all(20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
@@ -40,7 +42,7 @@ class DashboardScreen extends StatelessWidget {
                 child: Text('+${bn(18)}%', style: const TextStyle(color: AppColors.emeraldDark, fontWeight: FontWeight.w800, fontSize: 12)),
               ),
             ]),
-            Text(taka(12450), style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w800, color: AppColors.emeraldDark)),
+            Text(taka(12450), style: numStyle(size: 42, color: AppColors.emeraldDark)),
             const SizedBox(height: 10),
             const _WeekBars(),
           ]),
@@ -49,10 +51,11 @@ class DashboardScreen extends StatelessWidget {
         Row(children: [
           Expanded(
             child: GlassCard(
+              tint: AppColors.pinkSoft,
               padding: const EdgeInsets.all(16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('মোট বাকি', style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600)),
-                Text(taka(totalDue), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.danger)),
+                Text(taka(totalDue), style: numStyle(size: 26, color: AppColors.danger)),
                 Text('${bn(mockDues.length)} জন ক্রেতা', style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
               ]),
             ),
@@ -60,10 +63,11 @@ class DashboardScreen extends StatelessWidget {
           const SizedBox(width: 14),
           Expanded(
             child: GlassCard(
+              tint: AppColors.lime,
               padding: const EdgeInsets.all(16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('কম স্টক', style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600)),
-                Text('${bn(lowStock.length)}টি পণ্য', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.emeraldDark)),
+                Text('${bn(lowStock.length)}টি পণ্য', style: numStyle(size: 26, color: AppColors.emeraldDark)),
                 Text(lowStock.map((p) => p.name.split(' ').first).join(', '),
                     style: const TextStyle(fontSize: 12.5, color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis),
               ]),
@@ -71,7 +75,7 @@ class DashboardScreen extends StatelessWidget {
           ),
         ]),
         const SizedBox(height: 22),
-        Text('সাম্প্রতিক বাকি', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.emeraldDark)),
+        const SectionTitle(title: 'সাম্প্রতিক বাকি', accent: Color(0xFFF2A65A)),
         const SizedBox(height: 12),
         for (var i = 0; i < mockDues.length; i++) ...[
           GlassCard(
@@ -81,7 +85,7 @@ class DashboardScreen extends StatelessWidget {
               CircleAvatar(
                 backgroundColor: [AppColors.yellowSoft, AppColors.lime, AppColors.lavender, AppColors.pinkSoft][i % 4],
                 child: Text(mockDues[i].name.characters.first,
-                    style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.emeraldDark)),
+                    style: numStyle(size: 16, color: AppColors.emeraldDark)),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -90,7 +94,7 @@ class DashboardScreen extends StatelessWidget {
                   Text(mockDues[i].lastPurchase, style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
                 ]),
               ),
-              Text(taka(mockDues[i].due), style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.danger)),
+              Text(taka(mockDues[i].due), style: numStyle(size: 16, color: AppColors.danger)),
             ]),
           ),
           const SizedBox(height: 10),
