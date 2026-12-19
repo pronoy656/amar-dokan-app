@@ -178,53 +178,15 @@ class ScreenHeader extends StatelessWidget {
   }
 }
 
-/// Splash-style background: warm cream with a light purple touch
-/// from the top-left, soft yellow top-right and lime at the bottom.
-/// Same colour family as the splash screens, kept gentle.
+/// App background: solid clean cream, no gradient.
 class GlassBackground extends StatelessWidget {
   const GlassBackground({super.key, required this.child, this.purpleTop = true});
   final Widget child;
   final bool purpleTop;
   @override
   Widget build(BuildContext context) {
-    return Stack(children: [
-      const Positioned.fill(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFFE6D9F8), Color(0xFFF3EAD8), Color(0xFFE6F0CC)],
-              stops: [0, 0.45, 1],
-            ),
-          ),
-        ),
-      ),
-      const Positioned(top: -120, left: -90, child: _Blob(300, Color(0xFFC9B8F0), 0.60)),
-      const Positioned(top: -100, right: -80, child: _Blob(240, Color(0xFFF5D98B), 0.50)),
-      const Positioned(bottom: -130, right: -60, child: _Blob(260, Color(0xFFC8E6A8), 0.50)),
-      child,
-    ]);
+    return ColoredBox(color: AppColors.cream, child: child);
   }
-}
-
-class _Blob extends StatelessWidget {
-  const _Blob(this.size, this.color, this.alpha);
-  final double size;
-  final Color color;
-  final double alpha;
-  @override
-  Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: RadialGradient(colors: [
-            color.withValues(alpha: alpha),
-            color.withValues(alpha: 0.0),
-          ]),
-        ),
-      );
 }
 
 /// Frosted glass card: translucent white, white rim, soft shadow.
