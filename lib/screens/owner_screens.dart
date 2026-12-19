@@ -209,7 +209,7 @@ class ReportsScreen extends StatelessWidget {
                               begin: Alignment.bottomCenter,
                               end: Alignment.topCenter,
                               colors: mockWeeklySales[i] == maxSales
-                                  ? [AppColors.emerald, const Color(0xFF0E7A5F)]
+                                  ? [AppColors.emerald, AppColors.purpleLight]
                                   : [const Color(0xFFD8F0BC), const Color(0xFFB9E28E)],
                             ),
                             borderRadius: BorderRadius.circular(10),

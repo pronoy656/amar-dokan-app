@@ -122,7 +122,7 @@ class _WeekBars extends StatelessWidget {
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
                   colors: i == mockWeeklySales.length - 2
-                      ? [AppColors.emerald, const Color(0xFF0E7A5F)]
+                      ? [AppColors.emerald, AppColors.purpleLight]
                       : [const Color(0xFFD8F0BC), const Color(0xFFB9E28E)],
                 ),
                 borderRadius: BorderRadius.circular(8),
