@@ -11,9 +11,9 @@ class CustomerNavBar extends StatelessWidget {
 
   static const items = <SmoothNavItem>[
     SmoothNavItem(Icons.home_outlined, Icons.home_rounded, 'হোম'),
-    SmoothNavItem(Icons.storefront_outlined, Icons.storefront_rounded, 'দোকানসমূহ'),
+    SmoothNavItem(Icons.store_mall_directory_outlined, Icons.store_mall_directory_rounded, 'দোকানসমূহ'),
     SmoothNavItem(Icons.swap_horiz_outlined, Icons.swap_horiz_rounded, 'লেনদেন'),
-    SmoothNavItem(Icons.person_outline_rounded, Icons.person_rounded, 'প্রোফাইল'),
+    SmoothNavItem(Icons.account_circle_outlined, Icons.account_circle_rounded, 'প্রোফাইল'),
   ];
 
   @override

@@ -139,7 +139,7 @@ class _RootState extends State<_Root> {
 
 const _adminNavItems = <SmoothNavItem>[
   SmoothNavItem(Icons.dashboard_outlined, Icons.dashboard_rounded, 'সারসংক্ষেপ'),
-  SmoothNavItem(Icons.storefront_outlined, Icons.storefront_rounded, 'দোকান'),
+  SmoothNavItem(Icons.store_mall_directory_outlined, Icons.store_mall_directory_rounded, 'দোকান'),
   SmoothNavItem(Icons.payments_outlined, Icons.payments_rounded, 'পরিশোধ'),
   SmoothNavItem(Icons.menu_rounded, Icons.menu_rounded, 'আরও'),
 ];
