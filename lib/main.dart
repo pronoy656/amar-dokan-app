@@ -145,7 +145,7 @@ const _adminNavItems = <SmoothNavItem>[
 ];
 
 const _navItems = <SmoothNavItem>[
-  SmoothNavItem(Icons.home_outlined, Icons.home_rounded, 'হোম'),
+  SmoothNavItem(Icons.home_outlined, Icons.home_outlined, 'হোম'),
   SmoothNavItem(Icons.grid_view_outlined, Icons.grid_view_rounded, 'পণ্য'),
   SmoothNavItem(Icons.point_of_sale_outlined, Icons.point_of_sale_rounded, 'বিক্রি'),
   SmoothNavItem(Icons.menu_book_outlined, Icons.menu_book_rounded, 'বাকি'),
