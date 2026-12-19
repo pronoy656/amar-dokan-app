@@ -67,24 +67,25 @@ class SmoothNavBar extends StatelessWidget {
                             width: tabW - 12,
                             height: 54,
                             decoration: BoxDecoration(
-                              gradient: LinearGradient(
+                              gradient: const LinearGradient(
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                                 colors: [
-                                  AppColors.emerald.withValues(alpha: 0.16),
-                                  AppColors.limeBar.withValues(alpha: 0.55),
+                                  Color(0xFF0E7A5F),
+                                  AppColors.emerald,
+                                  AppColors.emeraldDark,
                                 ],
                               ),
                               borderRadius: BorderRadius.circular(999),
                               border: Border.all(
-                                color: AppColors.emerald.withValues(
-                                  alpha: 0.22,
+                                color: AppColors.emeraldDark.withValues(
+                                  alpha: 0.55,
                                 ),
                               ),
                               boxShadow: [
                                 BoxShadow(
                                   color: AppColors.emerald.withValues(
-                                    alpha: 0.14,
+                                    alpha: 0.38,
                                   ),
                                   blurRadius: 14,
                                   offset: const Offset(0, 5),
@@ -130,7 +131,7 @@ class SmoothNavBar extends StatelessWidget {
                   active ? items[i].activeIcon : items[i].icon,
                   key: ValueKey(active),
                   size: 21,
-                  color: active ? AppColors.emerald : AppColors.muted,
+                  color: active ? Colors.white : AppColors.muted,
                 ),
               ),
             ),
@@ -141,7 +142,7 @@ class SmoothNavBar extends StatelessWidget {
             style: TextStyle(
               fontSize: 11.5,
               fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-              color: active ? AppColors.emeraldDark : AppColors.muted,
+              color: active ? Colors.white : AppColors.muted,
             ),
             child: Text(items[i].label),
           ),
