@@ -46,17 +46,20 @@ const mockInvoices = <InvoiceItem>[
 
 /// Customer portal: dues grouped by shop, like the web portal.
 class ShopDue {
-  const ShopDue(this.shop, this.area, this.due, this.lastBuy, this.items);
+  const ShopDue(this.shop, this.area, this.stall, this.due, this.lastBuy, this.items);
   final String shop;
   final String area;
+  final String stall;
   final double due;
   final String lastBuy;
   final List<String> items;
 }
 
 const mockMyDues = <ShopDue>[
-  ShopDue('রহিম স্টোর', 'মিরপুর ১০', 850, 'আজ', ['চাল ৫ কেজি — ৳৩৬০', 'তেল ১ লিটার — ৳১৮৫', 'চিনি ২ কেজি — ৳২৩০', 'লবণ — ৳৭৫']),
-  ShopDue('জনতা জেনারেল স্টোর', 'মিরপুর ১১', 420, '৩ দিন আগে', ['ডাল ১ কেজি — ৳১৪০', 'আটা ২ কেজি — ৳১৩০', 'ডিম ১ ডজন — ৳১৫০']),
+  ShopDue('রহিম স্টোর', 'মিরপুর ১০', 'দোকান নং ১২, মিরপুর বাজার', 850, 'আজ', ['চাল ৫ কেজি — ৳৩৬০', 'তেল ১ লিটার — ৳১৮৫', 'চিনি ২ কেজি — ৳২৩০', 'লবণ — ৳৭৫']),
+  ShopDue('জনতা জেনারেল স্টোর', 'মিরপুর ১১', 'দোকান নং ৪, জনতা মার্কেট', 420, '৩ দিন আগে', ['ডাল ১ কেজি — ৳১৪০', 'আটা ২ কেজি — ৳১৩০', 'ডিম ১ ডজন — ৳১৫০']),
+  ShopDue('মা-বাবার দোয়া স্টোর', 'মিরপুর ১০', 'দোকান নং ৭, সেনপাড়া বাজার', 640, 'গতকাল', ['সয়াবিন তেল ২ লিটার — ৳৩৭০', 'চিনি ১ কেজি — ৳১১৫', 'চা পাতা — ৳১৫৫']),
+  ShopDue('নিউ সিটি বাজার', 'কাজীপাড়া', 'দোকান নং ২১, সিটি মার্কেট', 285, '৫ দিন আগে', ['আলু ৩ কেজি — ৳১৩৫', 'পেঁয়াজ ১ কেজি — ৳৯০', 'রসুন — ৳৬০']),
 ];
 
 class AdminShop {
