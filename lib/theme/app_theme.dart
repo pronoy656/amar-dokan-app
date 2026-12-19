@@ -6,7 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 class AppColors {
   static const emerald = Color(0xFF0B6350);
   static const emeraldDark = Color(0xFF074A3C);
-  static const cream = Color(0xFFFAF6EE);
+  static const cream = Color(0xFFF3EAD8);
   static const border = Color(0xFFE7DFC8);
   static const yellow = Color(0xFFF6D34A);
   static const yellowSoft = Color(0xFFFFF3C4);
@@ -194,15 +194,15 @@ class GlassBackground extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFFF1EAFB), Color(0xFFFAF6EE), Color(0xFFF3F8E4)],
+              colors: [Color(0xFFE6D9F8), Color(0xFFF3EAD8), Color(0xFFE6F0CC)],
               stops: [0, 0.45, 1],
             ),
           ),
         ),
       ),
-      const Positioned(top: -120, left: -90, child: _Blob(300, Color(0xFFD9CFF5), 0.55)),
-      const Positioned(top: -100, right: -80, child: _Blob(240, Color(0xFFFBE9A7), 0.45)),
-      const Positioned(bottom: -130, right: -60, child: _Blob(260, Color(0xFFDCEFC0), 0.45)),
+      const Positioned(top: -120, left: -90, child: _Blob(300, Color(0xFFC9B8F0), 0.60)),
+      const Positioned(top: -100, right: -80, child: _Blob(240, Color(0xFFF5D98B), 0.50)),
+      const Positioned(bottom: -130, right: -60, child: _Blob(260, Color(0xFFC8E6A8), 0.50)),
       child,
     ]);
   }
