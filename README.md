@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/cover.png" alt="আমার দোকান — Smart Shop, Smarter Business" width="100%" />
+
 # 🛒 আমার দোকান — Flutter App
 
 ### দোকানের হিসাব এখন একদম সহজ
@@ -10,117 +12,138 @@
 [![Dart](https://img.shields.io/badge/Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
 [![Web version](https://img.shields.io/badge/Web-আমার_দোকান-0B6350?style=for-the-badge)](https://amar-dokan-amber.vercel.app)
 
-**Web version:** [amar-dokan-amber.vercel.app](https://amar-dokan-amber.vercel.app)
+**Web version:** [amar-dokan-amber.vercel.app](https://amar-dokan-amber.vercel.app) ·
+**Web repo:** [pronoy656/Amar-Dokan](https://github.com/pronoy656/Amar-Dokan)
 
 </div>
 
 ---
 
-## 📱 Screens
+## ✨ Features
 
-UI-first development with mock data — the design is settled first, then the
-API is connected to the live Amar Dokan backend.
+- 🧾 **বিক্রি (POS)** — পণ্যে tap করে cart, মোট হিসাব, বিক্রি সম্পন্ন
+- 📒 **বাকির খাতা** — ক্রেতা অনুযায়ী বাকি, শেষ কেনাকাটা, মোট পাওনা
+- 📦 **পণ্য ও স্টক** — search, স্টক level, কম স্টকের লাল সতর্কতা
+- 💳 **ক্রেতার পরিশোধ** — বিকাশ / নগদ / রকেট / ব্যাংক কার্ড, generated invoice
+- 📊 **রিপোর্ট** — সপ্তাহের বিক্রির chart, লাভ, top পণ্য, CSV export
+- 👥 **কর্মচারী ও Pro** — staff invite, বিলিং ও Pro (৳৪৯৯/মাস), দোকানের সেটিংস
+- 🛡️ **Platform Admin** — সব দোকান, Pro বনাম Free, subscription পরিশোধ
+- 🔔 **নোটিফিকেশন** — নতুন বাকি, পরিশোধ সফল, reminder
+
+## 👥 Roles & flow
+
+**Splash (3) → আপনি কে? → যার যার পথ**
+
+| Role | Entry | Screens |
+|---|---|---|
+| 🏪 **দোকানদার (Owner)** | Email + password | Dashboard, পণ্য, বিক্রি (POS), বাকি, আরও — ইনভয়েস, খরচ, রিপোর্ট, কর্মচারী, বিলিং/Pro, সেটিংস |
+| 🧑‍🤝‍🧑 **কর্মচারী (Staff)** | Email + password | Dashboard, পণ্য, বিক্রি, বাকি, ইনভয়েস ও খরচ — owner panel / বিলিং / delete নেই |
+| 🛡️ **Platform Admin** | Email + password | সারসংক্ষেপ, সব দোকান, পরিশোধ, Pro বনাম Free |
+| 🙋 **ক্রেতা (Customer)** | Email → OTP | হোম, দোকানসমূহ, লেনদেন, প্রোফাইল — বাকি দেখা ও পরিশোধ, invoice history, notification |
+
+ক্রেতার bottom navigation: **হোম · দোকানসমূহ · লেনদেন · প্রোফাইল**
+(নোটিফিকেশন ওপরের bell থেকে)। দোকানদারের: **হোম · পণ্য · বিক্রি · বাকি · আরও**।
+
+## 📱 Screens
 
 | Screen | What it shows |
 |---|---|
-| 👋 Onboarding | 3 welcome pages — স্বাগতম, বাকির খাতা, dashboard ও report; page dots, next / skip |
-| 👥 Choose role | After splash: two big cards — **দোকানদার** or **ক্রেতা** |
-| 🔐 Owner login | দোকানদার: email + password → dashboard |
-| 📱 Customer app | ক্রেতা: email → OTP → home with avatar header; tabs **হোম · বাকি · ইতিহাস · নোটিফিকেশন · প্রোফাইল** |
-| 💳 Customer pay | Due detail → বিকাশ/নগদ/রকেট/কার্ড → number & confirm → success with generated invoice |
-| 🧾 Customer history | Every payment with its invoice; notifications for new dues and payments; profile with logout |
-| 🏠 Dashboard | আজকের বিক্রি, মোট বাকি, কম স্টক, সপ্তাহের বিক্রির chart, সাম্প্রতিক বাকি |
-| 🧾 বিক্রি (POS) | Tap a product to add it to the cart, cart summary, complete sale |
-| 📒 বাকির খাতা | Customer dues with phone, last purchase and total due |
-| 📦 পণ্য ও স্টক | Product search, stock levels, low-stock warnings in red |
-| ☰ আরও (Owner) | Invoices, expenses, reports, staff invite, billing/Pro, shop settings, logout |
-| ☰ আরও (Staff) | Invoices and expenses only — no owner panel, billing or delete |
-| 🛡️ Platform Admin | All shops, totals, Pro vs Free, subscription payments |
+| 👋 Splash ×3 | Shop — Manage • Track • Grow · Your Shop — Now in Your Hand · Smarter Shop — Better Business, avatar artworkসহ |
+| 👥 Choose role | দুটো বড় card — **দোকানদার** অথবা **ক্রেতা** |
+| 🔐 Owner login | Email + password → dashboard |
+| 📧 Customer login | Email → ৬ সংখ্যার OTP → নিজের বাকির app |
+| 🏠 Customer home | Clean minimal — মোট বাকি, দোকানের simple list, সাম্প্রতিক লেনদেন |
+| 🏪 দোকানসমূহ | Avatar card — দোকানের নাম, stall/জায়গা, কী কী কিনেছেন, মোট বাকি |
+| 💳 Pay flow | বাকির detail → বিকাশ/নগদ/রকেট/কার্ড → নম্বর ও confirm → success + invoice |
+| 🧾 লেনদেন | সব পরিশোধ ও invoice, মোট পরিশোধ |
+| 🔔 নোটিফিকেশন | নতুন বাকি, পরিশোধ সফল, reminder |
+| 👤 প্রোফাইল | Avatar, তথ্য, লগ আউট |
+| 📊 Owner dashboard | আজকের বিক্রি, মোট বাকি, কম স্টক, সপ্তাহের chart |
+| ☰ আরও | ইনভয়েস, খরচ, রিপোর্ট, কর্মচারী, বিলিং/Pro, সেটিংস (role অনুযায়ী) |
 
-Flow: **Splash (3) → Choose role (দোকানদার / ক্রেতা) → separate paths.**
-দোকানদার signs in with email + password and lands on the dashboard;
-ক্রেতা enters email, gets an OTP code, and lands in their own app: avatar header, store cards with demo storefront images, dues per shop, pay flow with invoice, history, notifications and profile/logout. A demo role switch in আরও previews every role's UI.
+> UI-first development with mock data — design first, then the API connects
+> to the live Amar Dokan backend (PostgreSQL + Prisma, SSLCommerz payments).
 
-Bottom navigation: **হোম · পণ্য · বিক্রি · বাকি · আরও**
+## 🎨 Design
 
-## ✨ Design
-
-- Emerald `#0B6350` on warm cream, pastel yellow / lavender / lime cards —
-  the same palette as the website
+- Warm cream background, emerald `#0B6350`, splash-এ purple accent `#6C3CE9`
+  — website-এর একই palette
 - Hind Siliguri font, Bangla numerals (৳১২,৪৫০)
-- Logo: shop awning over an open khata with a tick badge, drawn in code
-  (`lib/widgets/app_logo.dart`)
+- Clean minimal customer home — whitespace, simple rows, slim navigation
+- Smooth page transitions, animated tab indicator
 
 ## 🚀 Run it
 
-**Requirements:** Flutter SDK, Android Studio (emulator) or a phone with
-USB debugging on, VS Code with the Flutter extension.
-
-First time only — this repo holds the Dart UI code, so generate the Android
-platform folders once:
+**Requirements:** Flutter SDK, Android Studio (emulator) অথবা USB debugging
+চালু করা ফোন, VS Code + Flutter extension।
 
 ```bash
 git clone https://github.com/pronoy656/amar-dokan-app.git
 cd amar-dokan-app
+
+# First time only: generate the Android platform folders
 flutter create --platforms=android --project-name amar_dokan_app .
-git checkout -- lib pubspec.yaml README.md
+git checkout -- lib pubspec.yaml README.md assets
+
 flutter pub get
 flutter run
 ```
 
-> ⚠️ `flutter create` may overwrite `lib/main.dart`, `pubspec.yaml` and this
-> README — the `git checkout` line restores the app code afterwards.
+Code বদলালে **hot reload** (`r`) — সাথে সাথে screen-এ দেখা যাবে।
 
-**Daily run:** connect the phone (or start an emulator), then `flutter run`.
-Save a file for hot reload, or press `r` in the terminal; `R` for hot restart.
+## 📦 APK
 
-## 🗂️ Structure
+Debug APK বানাতে:
+
+```bash
+flutter build apk --debug
+# build/app/outputs/flutter-apk/app-debug.apk
+```
+
+ফোনে install করে UI experience দেখা যাবে (mock data)। GitHub Actions
+workflow (`build-apk.yml`) push-এ debug APK build করে release-এ publish করে।
+
+## 🗂️ Project structure
 
 ```
 lib/
-├── main.dart                  # App root, onboarding → choose role → login / OTP → tabs
-├── theme/
-│   └── app_theme.dart         # Emerald theme, Bangla numerals, ScreenHeader
-├── screens/
-│   ├── onboarding_screen.dart # 3 welcome pages, dots, next/skip
-│   ├── choose_role_screen.dart
-│   ├── login_screen.dart
-│   ├── dashboard_screen.dart
-│   ├── pos_screen.dart
-│   ├── dues_screen.dart       # বাকির খাতা
-│   ├── products_screen.dart   # পণ্য ও স্টক
-│   ├── customer_flow.dart     # Email → OTP → customer home + bottom nav
-│   ├── customer_pay.dart      # Due detail → pay method → confirm → invoice
-│   ├── customer_more.dart     # History, notifications, profile/logout
-│   ├── owner_screens.dart     # Expenses, reports, invoices
-│   ├── manage_screens.dart    # Staff, billing/Pro, settings
-│   ├── admin_screens.dart     # Platform admin
-│   └── more_screen.dart       # আরও, role-aware + demo role switch
-├── widgets/
-│   ├── app_logo.dart          # Logo drawn with CustomPaint
-│   ├── shopkeeper_avatar.dart # Shopkeeper mascot poses
-│   └── store_illustration.dart # Demo storefront + customer avatar
-├── models/
-│   ├── shop_models.dart       # Product, CustomerDue
-│   └── roles.dart             # Owner / staff / admin / customer
-└── data/
-    ├── mock_data.dart         # Mock data until the API is connected
-    └── mock_roles_data.dart   # Expenses, staff, admin, customer dues
+  main.dart                  # app root, role tabs, floating nav
+  theme/app_theme.dart       # colours, glass cards, Bangla numerals
+  data/                      # mock data (API পরে)
+  models/                    # shop + role models
+  screens/
+    onboarding_screen.dart   # splash ×3 (reference design)
+    choose_role_screen.dart  # দোকানদার / ক্রেতা
+    login_screen.dart        # owner email + password
+    customer_flow.dart       # customer email → OTP → home/shops
+    customer_pay.dart        # due detail → pay → invoice
+    customer_more.dart       # লেনদেন, নোটিফিকেশন, প্রোফাইল
+    dashboard_screen.dart    # owner dashboard
+    pos_screen.dart          # বিক্রি (POS)
+    dues_screen.dart         # বাকির খাতা
+    products_screen.dart     # পণ্য ও স্টক
+    owner_screens.dart       # খরচ, রিপোর্ট, ইনভয়েস
+    manage_screens.dart      # কর্মচারী, বিলিং/Pro, সেটিংস
+    admin_screens.dart       # platform admin
+  widgets/                   # logo, avatar, customer nav bar
+assets/splash/               # splash avatar artwork
+docs/cover.png               # README cover banner
 ```
 
 ## 🛣️ Roadmap
 
-- [x] UI screens with mock data — all role flows (owner, staff, admin, customer)
-- [ ] API layer on the web backend — token login, dashboard, products, sales, dues
-- [ ] Connect the app to the API (replace mock data)
-- [ ] Barcode scanning in POS
-- [ ] Invoice print / PDF, due reminders, push notifications
+- [x] UI সব role-এর — splash, owner, staff, admin, customer
+- [x] Customer pay flow with invoice (mock)
+- [ ] Mobile API — login token, পণ্য, বিক্রি, বাকি, dashboard
+- [ ] আসল OTP (SMS/email), session persistence
+- [ ] SSLCommerz live payment
+- [ ] Barcode scan, push notification
 - [ ] Play Store release
 
 ---
 
 <div align="center">
 
-Made for the shopkeepers of Bangladesh 🇧🇩
+**আমার দোকান** — খাতা ছাড়াই দোকান চলছে! 🇧🇩
 
 </div>
