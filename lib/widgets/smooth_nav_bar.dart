@@ -45,15 +45,16 @@ class SmoothNavBar extends StatelessWidget {
                     AnimatedPositioned(
                       duration: const Duration(milliseconds: 380),
                       curve: Curves.easeOutCubic,
-                      left: tabW * index + (tabW - 56) / 2,
-                      top: 9,
+                      left: tabW * index + (tabW - 48) / 2,
+                      top: 3,
                       child: Container(
-                        width: 56,
-                        height: 34,
+                        width: 48,
+                        height: 48,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
                               colors: [Color(0xFF0E7A5F), AppColors.emerald]),
-                          borderRadius: BorderRadius.circular(999),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 3),
                           boxShadow: [
                             BoxShadow(color: AppColors.emerald.withValues(alpha: 0.38), blurRadius: 16, offset: const Offset(0, 6)),
                           ],
@@ -80,7 +81,7 @@ class SmoothNavBar extends StatelessWidget {
       onTap: () => onTap(i),
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         SizedBox(
-          height: 34,
+          height: 40,
           child: AnimatedScale(
             scale: active ? 1.12 : 1.0,
             duration: const Duration(milliseconds: 300),
