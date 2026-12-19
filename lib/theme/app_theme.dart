@@ -124,6 +124,37 @@ String taka(num value) {
   return bn(buffer.toString());
 }
 
+/// Clear, readable number style used for every amount/count.
+/// Noto Sans Bengali digits are bolder and more open than Hind
+/// Siliguri, with tabular figures so amounts line up neatly.
+TextStyle numStyle({double size = 16, Color color = AppColors.ink, FontWeight weight = FontWeight.w800}) {
+  return GoogleFonts.notoSansBengali(
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+    letterSpacing: 0.2,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+}
+
+/// Section heading with a coloured accent bar, so sections on a
+/// page are clearly separated at a glance.
+class SectionTitle extends StatelessWidget {
+  const SectionTitle({super.key, required this.title, this.accent = AppColors.emerald, this.trailing});
+  final String title;
+  final Color accent;
+  final Widget? trailing;
+  @override
+  Widget build(BuildContext context) {
+    return Row(children: [
+      Container(width: 5, height: 22, decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(999))),
+      const SizedBox(width: 10),
+      Expanded(child: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.emeraldDark))),
+      if (trailing != null) trailing!,
+    ]);
+  }
+}
+
 /// Screen heading used by every tab: big title, muted subtitle, no app bar.
 class ScreenHeader extends StatelessWidget {
   const ScreenHeader({super.key, required this.title, this.subtitle});
@@ -147,9 +178,9 @@ class ScreenHeader extends StatelessWidget {
   }
 }
 
-/// Uniform soft cream background across the whole screen — calm and
-/// clean, no purple gradient patch, no heavy blobs. Glass cards sit
-/// on top with a faint warm tint only.
+/// Splash-style background: warm cream with a light purple touch
+/// from the top-left, soft yellow top-right and lime at the bottom.
+/// Same colour family as the splash screens, kept gentle.
 class GlassBackground extends StatelessWidget {
   const GlassBackground({super.key, required this.child, this.purpleTop = true});
   final Widget child;
@@ -157,8 +188,21 @@ class GlassBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Stack(children: [
-      const Positioned.fill(child: ColoredBox(color: Color(0xFFFAF6EE))),
-      const Positioned(top: -140, right: -100, child: _Blob(280, Color(0xFFF3EAD2), 0.35)),
+      const Positioned.fill(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFF1EAFB), Color(0xFFFAF6EE), Color(0xFFF3F8E4)],
+              stops: [0, 0.45, 1],
+            ),
+          ),
+        ),
+      ),
+      const Positioned(top: -120, left: -90, child: _Blob(300, Color(0xFFD9CFF5), 0.55)),
+      const Positioned(top: -100, right: -80, child: _Blob(240, Color(0xFFFBE9A7), 0.45)),
+      const Positioned(bottom: -130, right: -60, child: _Blob(260, Color(0xFFDCEFC0), 0.45)),
       child,
     ]);
   }
@@ -185,10 +229,11 @@ class _Blob extends StatelessWidget {
 
 /// Frosted glass card: translucent white, white rim, soft shadow.
 class GlassCard extends StatelessWidget {
-  const GlassCard({super.key, required this.child, this.padding = const EdgeInsets.all(18), this.radius = 26});
+  const GlassCard({super.key, required this.child, this.padding = const EdgeInsets.all(18), this.radius = 26, this.tint});
   final Widget child;
   final EdgeInsets padding;
   final double radius;
+  final Color? tint;
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
@@ -198,7 +243,7 @@ class GlassCard extends StatelessWidget {
         child: Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.58),
+        color: (tint ?? Colors.white).withValues(alpha: tint == null ? 0.58 : 0.72),
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: Colors.white.withValues(alpha: 0.85), width: 1.2),
         boxShadow: [
