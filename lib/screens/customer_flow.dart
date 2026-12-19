@@ -1,9 +1,8 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../data/mock_roles_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_logo.dart';
-import '../widgets/store_illustration.dart';
+import '../widgets/customer_nav_bar.dart';
 import 'customer_more.dart';
 import 'customer_pay.dart';
 
@@ -137,8 +136,10 @@ class _OtpStep extends StatelessWidget {
 }
 
 
-/// Signed-in customer app: হোম · বাকি · ইতিহাস · নোটিফিকেশন · প্রোফাইল.
-/// Paying a due updates the dues, history and notifications together.
+
+/// Signed-in customer app: হোম · দোকানসমূহ · লেনদেন · প্রোফাইল.
+/// Notifications open from the top bell. Paying updates dues,
+/// transactions and notifications together.
 class _CustomerApp extends StatefulWidget {
   const _CustomerApp({required this.onLogout});
   final VoidCallback onLogout;
@@ -154,6 +155,7 @@ class _CustomerAppState extends State<_CustomerApp> {
       List.of(mockCustomerNotifications);
 
   double get _totalDue => _dues.fold(0, (s, d) => s + d.due);
+  double get _totalPaid => _history.fold(0, (s, r) => s + r.amount);
   int get _unread => _notifications.where((n) => n.unread).length;
 
   void _onPaid(PaymentRecord record) {
@@ -161,7 +163,7 @@ class _CustomerAppState extends State<_CustomerApp> {
       final i = _dues.indexWhere((d) => d.shop == record.shop);
       if (i >= 0) {
         final d = _dues[i];
-        _dues[i] = ShopDue(d.shop, d.area, 0, d.lastBuy, d.items);
+        _dues[i] = ShopDue(d.shop, d.area, d.stall, 0, d.lastBuy, d.items);
       }
       _history.insert(0, record);
       _notifications.insert(
@@ -175,44 +177,84 @@ class _CustomerAppState extends State<_CustomerApp> {
     });
   }
 
+  void _goTab(int i) {
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    setState(() => _tab = i);
+  }
+
   void _openDue(int i) {
     Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) =>
-          DueDetailScreen(shop: _dues[i], variant: i, onPaid: _onPaid),
+      builder: (_) => DueDetailScreen(
+          shop: _dues[i], variant: i, onPaid: _onPaid, onNavTab: _goTab),
+    ));
+  }
+
+  void _openNotifications() {
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => Scaffold(
+        body: GlassBackground(
+          child: SafeArea(
+            child: Column(children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                child: _TopBar(
+                    onBack: () => Navigator.of(context).pop(),
+                    title: 'নোটিফিকেশন'),
+              ),
+              Expanded(child: CustomerNotificationsScreen(items: _notifications)),
+            ]),
+          ),
+        ),
+        bottomNavigationBar: CustomerNavBar(index: -1, onTap: _goTab),
+      ),
     ));
   }
 
   @override
   Widget build(BuildContext context) {
+    final pages = <Widget>[
+      _CustomerHome(
+        dues: _dues,
+        totalDue: _totalDue,
+        totalPaid: _totalPaid,
+        history: _history,
+        unread: _unread,
+        onAvatar: () => setState(() => _tab = 3),
+        onBell: _openNotifications,
+        onShop: _openDue,
+        onSeeAllDues: () => setState(() => _tab = 1),
+        onSeeHistory: () => setState(() => _tab = 2),
+      ),
+      _CustomerDues(dues: _dues, totalDue: _totalDue, onShop: _openDue),
+      CustomerHistoryScreen(records: _history),
+      CustomerProfileScreen(
+        totalDue: _totalDue,
+        shopCount: _dues.where((d) => d.due > 0).length,
+        onLogout: widget.onLogout,
+      ),
+    ];
     return Stack(children: [
-      IndexedStack(index: _tab, children: [
-        _CustomerHome(
-          dues: _dues,
-          totalDue: _totalDue,
-          unread: _unread,
-          onAvatar: () => setState(() => _tab = 4),
-          onBell: () => setState(() => _tab = 3),
-          onShop: _openDue,
-          onSeeAllDues: () => setState(() => _tab = 1),
+      AnimatedSwitcher(
+        duration: const Duration(milliseconds: 240),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, anim) => FadeTransition(
+          opacity: anim,
+          child: SlideTransition(
+            position: Tween<Offset>(
+                    begin: const Offset(0.03, 0), end: Offset.zero)
+                .animate(anim),
+            child: child,
+          ),
         ),
-        _CustomerDues(dues: _dues, totalDue: _totalDue, onShop: _openDue),
-        CustomerHistoryScreen(records: _history),
-        CustomerNotificationsScreen(items: _notifications),
-        CustomerProfileScreen(
-          totalDue: _totalDue,
-          shopCount: _dues.where((d) => d.due > 0).length,
-          onLogout: widget.onLogout,
-        ),
-      ]),
+        child: KeyedSubtree(key: ValueKey(_tab), child: pages[_tab]),
+      ),
       Positioned(
         left: 0,
         right: 0,
         bottom: 0,
-        child: _CustomerNavBar(
-          index: _tab,
-          unread: _unread,
-          onTap: (i) => setState(() => _tab = i),
-        ),
+        child: CustomerNavBar(
+            index: _tab, onTap: (i) => setState(() => _tab = i)),
       ),
     ]);
   }
@@ -222,103 +264,168 @@ class _CustomerHome extends StatelessWidget {
   const _CustomerHome({
     required this.dues,
     required this.totalDue,
+    required this.totalPaid,
+    required this.history,
     required this.unread,
     required this.onAvatar,
     required this.onBell,
     required this.onShop,
     required this.onSeeAllDues,
+    required this.onSeeHistory,
   });
   final List<ShopDue> dues;
   final double totalDue;
+  final double totalPaid;
+  final List<PaymentRecord> history;
   final int unread;
   final VoidCallback onAvatar;
   final VoidCallback onBell;
   final ValueChanged<int> onShop;
   final VoidCallback onSeeAllDues;
+  final VoidCallback onSeeHistory;
 
   @override
   Widget build(BuildContext context) {
     return ListView(padding: const EdgeInsets.fromLTRB(20, 20, 20, 110), children: [
-      // Avatar header: tap the avatar for profile, bell for notifications.
       Row(children: [
         InkWell(
           onTap: onAvatar,
           borderRadius: BorderRadius.circular(999),
-          child: const CustomerAvatar(size: 56),
+          child: const CustomerAvatar(size: 50),
         ),
-        const SizedBox(width: 13),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('আসসালামু আলাইকুম,',
-                style: TextStyle(fontSize: 13.5, color: AppColors.muted)),
+                style: TextStyle(fontSize: 13, color: AppColors.muted)),
             Text(mockCustomer.name,
                 style: const TextStyle(
-                    fontSize: 19, fontWeight: FontWeight.w800)),
+                    fontSize: 18, fontWeight: FontWeight.w800)),
           ]),
         ),
-        Stack(children: [
+        Stack(clipBehavior: Clip.none, children: [
           IconButton(
             onPressed: onBell,
-            icon: const Icon(Icons.notifications_outlined),
+            icon: const Icon(Icons.notifications_outlined, size: 22),
             style: IconButton.styleFrom(
-                backgroundColor: Colors.white.withValues(alpha: 0.65)),
+                backgroundColor: Colors.white.withValues(alpha: 0.7)),
           ),
           if (unread > 0)
             Positioned(
-              right: 6,
-              top: 6,
+              right: 2,
+              top: 2,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                decoration: BoxDecoration(
-                    color: AppColors.danger,
-                    borderRadius: BorderRadius.circular(999)),
+                width: 16,
+                height: 16,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(
+                    color: AppColors.danger, shape: BoxShape.circle),
                 child: Text(bn(unread),
                     style: const TextStyle(
-                        fontSize: 10.5,
+                        fontSize: 9,
                         fontWeight: FontWeight.w800,
                         color: Colors.white)),
               ),
             ),
         ]),
       ]),
-      const SizedBox(height: 20),
+      const SizedBox(height: 18),
+      // Clean summary: total due, paid so far, transaction count.
       GlassCard(
+        padding: const EdgeInsets.all(18),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('সব দোকান মিলিয়ে আপনার মোট বাকি',
-              style: TextStyle(fontSize: 14, color: AppColors.muted)),
-          const SizedBox(height: 4),
+          const Text('সব দোকান মিলিয়ে মোট বাকি',
+              style: TextStyle(fontSize: 13.5, color: AppColors.muted)),
+          const SizedBox(height: 2),
           Text(taka(totalDue),
               style: const TextStyle(
-                  fontSize: 36,
+                  fontSize: 32,
                   fontWeight: FontWeight.w800,
                   color: AppColors.danger)),
-          const SizedBox(height: 4),
-          Text(
-              totalDue <= 0
-                  ? 'কোনো বাকি নেই, সব পরিশোধিত'
-                  : '${bn(dues.where((d) => d.due > 0).length)}টি দোকানে বাকি আছে',
-              style: const TextStyle(fontSize: 14, color: AppColors.muted)),
-          const SizedBox(height: 16),
-          FilledButton(
-              onPressed: onSeeAllDues, child: const Text('বাকি দেখুন ও পরিশোধ করুন')),
+          const SizedBox(height: 14),
+          Row(children: [
+            Expanded(child: _miniStat('মোট পরিশোধ করেছেন', taka(totalPaid))),
+            Expanded(
+                child: _miniStat('লেনদেন', '${bn(history.length)}টি')),
+            Expanded(
+                child: _miniStat('বাকি আছে',
+                    '${bn(dues.where((d) => d.due > 0).length)}টি দোকানে')),
+          ]),
         ]),
       ),
       const SizedBox(height: 22),
       Row(children: [
         const Expanded(
           child: Text('যেসব দোকানে বাকি আছে',
-              style: TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800)),
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
         ),
         TextButton(onPressed: onSeeAllDues, child: const Text('সব দেখুন')),
       ]),
-      const SizedBox(height: 6),
+      const SizedBox(height: 4),
       for (var i = 0; i < dues.length; i++) ...[
-        _ShopDueCard(shop: dues[i], variant: i, onTap: () => onShop(i)),
-        const SizedBox(height: 14),
+        ShopDueCard(shop: dues[i], variant: i, onTap: () => onShop(i)),
+        const SizedBox(height: 12),
       ],
+      const SizedBox(height: 10),
+      Row(children: [
+        const Expanded(
+          child: Text('সাম্প্রতিক লেনদেন',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+        ),
+        TextButton(onPressed: onSeeHistory, child: const Text('সব লেনদেন')),
+      ]),
+      const SizedBox(height: 4),
+      GlassCard(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        child: Column(children: [
+          for (var i = 0; i < history.take(2).length; i++) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                      color: AppColors.lime,
+                      borderRadius: BorderRadius.circular(11)),
+                  child: const Icon(Icons.check_rounded,
+                      size: 18, color: AppColors.emeraldDark),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(history[i].shop,
+                            style: const TextStyle(
+                                fontSize: 14.5, fontWeight: FontWeight.w700)),
+                        Text('${history[i].method} · ${history[i].when}',
+                            style: const TextStyle(
+                                fontSize: 12.5, color: AppColors.muted)),
+                      ]),
+                ),
+                Text(taka(history[i].amount),
+                    style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.emeraldDark)),
+              ]),
+            ),
+            if (i == 0) const Divider(height: 1, color: AppColors.border),
+          ],
+        ]),
+      ),
     ]);
   }
+
+  Widget _miniStat(String label, String value) =>
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(value,
+            style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 1),
+        Text(label,
+            style: const TextStyle(fontSize: 11.5, color: AppColors.muted)),
+      ]);
 }
 
 class _CustomerDues extends StatelessWidget {
@@ -332,50 +439,53 @@ class _CustomerDues extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(padding: const EdgeInsets.fromLTRB(20, 20, 20, 110), children: [
       const ScreenHeader(
-          title: 'আমার বাকি', subtitle: 'দোকান অনুযায়ী বাকি ও পরিশোধ'),
-      const SizedBox(height: 18),
+          title: 'দোকানসমূহ', subtitle: 'যেসব দোকানে আপনার বাকি আছে'),
+      const SizedBox(height: 16),
       GlassCard(
+        padding: const EdgeInsets.all(16),
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('মোট বাকি',
-                  style: TextStyle(fontSize: 13.5, color: AppColors.muted)),
+                  style: TextStyle(fontSize: 13, color: AppColors.muted)),
               Text(taka(totalDue),
                   style: const TextStyle(
-                      fontSize: 28,
+                      fontSize: 26,
                       fontWeight: FontWeight.w800,
                       color: AppColors.danger)),
             ]),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
             decoration: BoxDecoration(
                 color: AppColors.pinkSoft,
                 borderRadius: BorderRadius.circular(999)),
             child: Text('${bn(dues.where((d) => d.due > 0).length)}টি দোকান',
                 style: const TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 12,
                     fontWeight: FontWeight.w800,
                     color: AppColors.danger)),
           ),
         ]),
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: 14),
       for (var i = 0; i < dues.length; i++) ...[
-        _ShopDueCard(shop: dues[i], variant: i, detailed: true, onTap: () => onShop(i)),
-        const SizedBox(height: 14),
+        ShopDueCard(shop: dues[i], variant: i, detailed: true, onTap: () => onShop(i)),
+        const SizedBox(height: 12),
       ],
       const Center(
         child: Text('পরিশোধ করলে দোকানদার সাথে সাথে দেখতে পাবেন।',
-            style: TextStyle(fontSize: 13.5, color: AppColors.muted)),
+            style: TextStyle(fontSize: 13, color: AppColors.muted)),
       ),
     ]);
   }
 }
 
-/// Shop card with a demo storefront image, due amount and pay action.
-class _ShopDueCard extends StatelessWidget {
-  const _ShopDueCard({
+/// Avatar-style shop card: shop avatar, name, stall/place, items
+/// bought and total due — no big store picture.
+class ShopDueCard extends StatelessWidget {
+  const ShopDueCard({
+    super.key,
     required this.shop,
     required this.variant,
     required this.onTap,
@@ -386,181 +496,97 @@ class _ShopDueCard extends StatelessWidget {
   final VoidCallback onTap;
   final bool detailed;
 
+  static const _avatarColors = <Color>[
+    Color(0xFFD9EAD3),
+    Color(0xFFFCE5CD),
+    Color(0xFFD9D2E9),
+    Color(0xFFF4CCCC),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final paid = shop.due <= 0;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(26),
+      borderRadius: BorderRadius.circular(22),
       child: GlassCard(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
+        radius: 22,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          StoreIllustration(variant: variant),
-          const SizedBox(height: 14),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Row(children: [
-              Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(shop.shop,
-                          style: const TextStyle(
-                              fontSize: 17.5, fontWeight: FontWeight.w800)),
-                      Text('${shop.area} · শেষ কেনাকাটা ${shop.lastBuy}',
-                          style: const TextStyle(
-                              fontSize: 13, color: AppColors.muted)),
-                    ]),
-              ),
-              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text(paid ? taka(0) : taka(shop.due),
-                    style: TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.w800,
-                        color:
-                            paid ? AppColors.emeraldDark : AppColors.danger)),
-                Text(paid ? 'পরিশোধিত' : 'বাকি আছে',
-                    style: const TextStyle(
-                        fontSize: 12, color: AppColors.muted)),
-              ]),
-            ]),
-          ),
-          if (detailed) ...[
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final item in shop.items)
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.6),
-                        borderRadius: BorderRadius.circular(999)),
-                    child: Text(item, style: const TextStyle(fontSize: 12.5)),
-                  ),
-              ]),
-            ),
-          ],
-          const SizedBox(height: 14),
-          FilledButton(
-            onPressed: onTap,
-            child: Text(paid ? 'বিস্তারিত দেখুন' : '${taka(shop.due)} পরিশোধ করুন'),
-          ),
-        ]),
-      ),
-    );
-  }
-}
-
-/// Frosted glass bottom navigation for the customer:
-/// হোম · বাকি · ইতিহাস · নোটিফিকেশন · প্রোফাইল.
-class _CustomerNavBar extends StatelessWidget {
-  const _CustomerNavBar(
-      {required this.index, required this.unread, required this.onTap});
-  final int index;
-  final int unread;
-  final ValueChanged<int> onTap;
-
-  static const _items = <(IconData, IconData, String)>[
-    (Icons.home_outlined, Icons.home_rounded, 'হোম'),
-    (Icons.menu_book_outlined, Icons.menu_book_rounded, 'বাকি'),
-    (Icons.receipt_long_outlined, Icons.receipt_long_rounded, 'ইতিহাস'),
-    (Icons.notifications_outlined, Icons.notifications_rounded, 'নোটিফিকেশন'),
-    (Icons.person_outline_rounded, Icons.person_rounded, 'প্রোফাইল'),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(999),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-            child: Container(
-              height: 74,
+          Row(children: [
+            Container(
+              width: 52,
+              height: 52,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.52),
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.9), width: 1.2),
-                boxShadow: [
-                  BoxShadow(
-                      color: AppColors.emeraldDark.withValues(alpha: 0.14),
-                      blurRadius: 28,
-                      offset: const Offset(0, 12)),
-                ],
+                color: _avatarColors[variant % _avatarColors.length],
+                shape: BoxShape.circle,
               ),
-              child: Row(children: [
-                for (var i = 0; i < _items.length; i++)
-                  Expanded(child: _tab(i)),
-              ]),
+              child: const Icon(Icons.storefront_rounded,
+                  size: 26, color: AppColors.emeraldDark),
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _tab(int i) {
-    final active = i == index;
-    final (icon, activeIcon, label) = _items[i];
-    return InkWell(
-      borderRadius: BorderRadius.circular(999),
-      onTap: () => onTap(i),
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Stack(clipBehavior: Clip.none, children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 280),
-            curve: Curves.easeOutCubic,
-            width: 48,
-            height: 34,
-            decoration: BoxDecoration(
-              gradient: active
-                  ? const LinearGradient(
-                      colors: [Color(0xFF0E7A5F), AppColors.emerald])
-                  : null,
-              color: active ? null : Colors.white.withValues(alpha: 0.55),
-              borderRadius: BorderRadius.circular(999),
-              boxShadow: active
-                  ? [
-                      BoxShadow(
-                          color: AppColors.emerald.withValues(alpha: 0.35),
-                          blurRadius: 14,
-                          offset: const Offset(0, 6))
-                    ]
-                  : null,
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(shop.shop,
+                        style: const TextStyle(
+                            fontSize: 16.5, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 1),
+                    Text(shop.stall,
+                        style: const TextStyle(
+                            fontSize: 12.5, color: AppColors.muted)),
+                    Text('শেষ কেনাকাটা ${shop.lastBuy}',
+                        style: const TextStyle(
+                            fontSize: 12.5, color: AppColors.muted)),
+                  ]),
             ),
-            child: Icon(active ? activeIcon : icon,
-                size: 20, color: active ? Colors.white : AppColors.muted),
-          ),
-          if (i == 3 && unread > 0)
-            Positioned(
-              right: -3,
-              top: -4,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Text(taka(shop.due),
+                  style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: paid ? AppColors.emeraldDark : AppColors.danger)),
+              Text(paid ? 'পরিশোধিত' : 'মোট বাকি',
+                  style:
+                      const TextStyle(fontSize: 11.5, color: AppColors.muted)),
+            ]),
+          ]),
+          const SizedBox(height: 12),
+          Wrap(spacing: 7, runSpacing: 7, children: [
+            for (final item in (detailed ? shop.items : shop.items.take(3)))
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                 decoration: BoxDecoration(
-                    color: AppColors.danger,
+                    color: Colors.white.withValues(alpha: 0.65),
                     borderRadius: BorderRadius.circular(999)),
-                child: Text(bn(unread),
-                    style: const TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white)),
+                child: Text(item, style: const TextStyle(fontSize: 12)),
               ),
+            if (!detailed && shop.items.length > 3)
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                decoration: BoxDecoration(
+                    color: AppColors.lime,
+                    borderRadius: BorderRadius.circular(999)),
+                child: Text('আরো ${bn(shop.items.length - 3)}টি',
+                    style: const TextStyle(
+                        fontSize: 12, fontWeight: FontWeight.w700)),
+              ),
+          ]),
+          const SizedBox(height: 13),
+          SizedBox(
+            height: 42,
+            child: FilledButton(
+              onPressed: onTap,
+              style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(42)),
+              child: Text(paid ? 'বিস্তারিত দেখুন' : '${taka(shop.due)} পরিশোধ করুন'),
             ),
+          ),
         ]),
-        const SizedBox(height: 3),
-        Text(label,
-            style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: active ? AppColors.emeraldDark : AppColors.muted)),
-      ]),
+      ),
     );
   }
 }
