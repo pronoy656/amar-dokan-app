@@ -50,13 +50,17 @@ class _TopBar extends StatelessWidget {
   Widget build(BuildContext context) => Row(children: [
         IconButton(
           onPressed: onBack,
-          icon: const Icon(Icons.arrow_back_rounded),
+          icon: const Icon(Icons.arrow_back_rounded,
+              color: AppColors.emeraldDark),
           style: IconButton.styleFrom(
               backgroundColor: Colors.white.withValues(alpha: 0.65)),
         ),
         const SizedBox(width: 10),
         Text(title,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+            style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: AppColors.emeraldDark)),
       ]);
 }
 
@@ -69,28 +73,47 @@ class _EmailStep extends StatelessWidget {
     return ListView(padding: const EdgeInsets.fromLTRB(24, 20, 24, 24), children: [
       _TopBar(onBack: onBack, title: 'আমার বাকি দেখুন'),
       const SizedBox(height: 44),
-      const Center(child: AppLogo(size: 84)),
+      Center(
+        child: GlassCard(
+          radius: 999,
+          padding: const EdgeInsets.all(10),
+          child: const AppLogo(size: 76),
+        ),
+      ),
       const SizedBox(height: 22),
       const Text('আপনার ইমেইল দিন',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+          style: TextStyle(
+              fontSize: 25,
+              fontWeight: FontWeight.w800,
+              color: AppColors.emeraldDark)),
       const SizedBox(height: 8),
       const Text('দোকানে যে ইমেইলে বাকি রাখা আছে, সেই ইমেইলে\nএকটি কোড (OTP) পাঠানো হবে।',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 15, color: AppColors.muted, height: 1.5)),
-      const SizedBox(height: 36),
-      const Text('ইমেইল',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-      const SizedBox(height: 8),
-      TextFormField(
-        initialValue: 'karim@email.com',
-        keyboardType: TextInputType.emailAddress,
-        decoration: const InputDecoration(
-            hintText: 'আপনার ইমেইল',
-            prefixIcon: Icon(Icons.email_outlined)),
+      const SizedBox(height: 28),
+      GlassCard(
+        tint: AppColors.lavender,
+        padding: const EdgeInsets.all(20),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('ইমেইল',
+              style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.emeraldDark)),
+          const SizedBox(height: 8),
+          TextFormField(
+            initialValue: 'karim@email.com',
+            keyboardType: TextInputType.emailAddress,
+            decoration: const InputDecoration(
+                hintText: 'আপনার ইমেইল',
+                prefixIcon: Icon(Icons.email_outlined,
+                    color: AppColors.emeraldDark)),
+          ),
+          const SizedBox(height: 20),
+          FilledButton(onPressed: onSend, child: const Text('কোড পাঠান')),
+        ]),
       ),
-      const SizedBox(height: 24),
-      FilledButton(onPressed: onSend, child: const Text('কোড পাঠান')),
     ]);
   }
 }
@@ -106,28 +129,43 @@ class _OtpStep extends StatelessWidget {
       const SizedBox(height: 52),
       const Text('ইমেইলে আসা ৬ সংখ্যার কোডটি বসান',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800)),
+          style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              color: AppColors.emeraldDark)),
       const SizedBox(height: 8),
       const Text('কোড পাঠানো হয়েছে karim@email.com ইমেইলে',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 15, color: AppColors.muted)),
-      const SizedBox(height: 36),
-      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        for (final d in ['৪', '৮', '২', '', '', ''])
-          SizedBox(
-            width: 50,
-            child: TextFormField(
-              initialValue: d,
-              textAlign: TextAlign.center,
-              keyboardType: TextInputType.number,
-              maxLength: 1,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
-              decoration: const InputDecoration(counterText: ''),
-            ),
-          ),
-      ]),
       const SizedBox(height: 28),
-      FilledButton(onPressed: onVerify, child: const Text('যাচাই করে বাকি দেখুন')),
+      GlassCard(
+        tint: AppColors.lavender,
+        padding: const EdgeInsets.all(20),
+        child: Column(children: [
+          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            for (final d in ['৪', '৮', '২', '', '', ''])
+              SizedBox(
+                width: 46,
+                child: TextFormField(
+                  initialValue: d,
+                  textAlign: TextAlign.center,
+                  keyboardType: TextInputType.number,
+                  maxLength: 1,
+                  style: numStyle(size: 22, color: AppColors.emeraldDark),
+                  decoration: InputDecoration(
+                    counterText: '',
+                    filled: true,
+                    fillColor: Colors.white.withValues(alpha: 0.82),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                ),
+              ),
+          ]),
+          const SizedBox(height: 22),
+          FilledButton(
+              onPressed: onVerify, child: const Text('যাচাই করে বাকি দেখুন')),
+        ]),
+      ),
       const SizedBox(height: 18),
       const Center(
           child: Text('কোড আসেনি? আবার পাঠান',
@@ -291,13 +329,17 @@ class _CustomerHome extends StatelessWidget {
     // Truly clean minimal home: whitespace, one total-due card,
     // simple shop rows. No clutter, no gradients, no extra cards.
     return ListView(
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 120),
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 120),
         children: [
           Row(children: [
             InkWell(
               onTap: onAvatar,
               borderRadius: BorderRadius.circular(999),
-              child: const CustomerAvatar(size: 44),
+              child: const GlassCard(
+                radius: 999,
+                padding: EdgeInsets.all(4),
+                child: CustomerAvatar(size: 48),
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -305,22 +347,30 @@ class _CustomerHome extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text('আসসালামু আলাইকুম',
-                        style:
-                            TextStyle(fontSize: 13, color: AppColors.muted)),
+                        style: TextStyle(
+                            color: AppColors.muted,
+                            fontWeight: FontWeight.w600)),
                     Text(mockCustomer.name,
                         style: const TextStyle(
-                            fontSize: 17, fontWeight: FontWeight.w800)),
+                            fontSize: 24,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.emeraldDark)),
                   ]),
             ),
             Stack(clipBehavior: Clip.none, children: [
-              IconButton(
-                onPressed: onBell,
-                icon: const Icon(Icons.notifications_outlined, size: 22),
+              GlassCard(
+                radius: 999,
+                padding: const EdgeInsets.all(2),
+                child: IconButton(
+                  onPressed: onBell,
+                  icon: const Icon(Icons.notifications_outlined,
+                      size: 23, color: AppColors.emeraldDark),
+                ),
               ),
               if (unread > 0)
                 Positioned(
-                  right: 4,
-                  top: 4,
+                  right: 2,
+                  top: 2,
                   child: Container(
                     width: 15,
                     height: 15,
@@ -339,7 +389,19 @@ class _CustomerHome extends StatelessWidget {
           const SizedBox(height: 22),
           // Full-width total-due card over a 2D village scenario
           // that changes with the time of day.
-          ClipRRect(
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.85), width: 1.2),
+              boxShadow: [
+                BoxShadow(
+                    color: AppColors.emeraldDark.withValues(alpha: 0.14),
+                    blurRadius: 24,
+                    offset: const Offset(0, 10)),
+              ],
+            ),
+            child: ClipRRect(
             borderRadius: BorderRadius.circular(28),
             child: SizedBox(
               height: 196,
@@ -359,14 +421,18 @@ class _CustomerHome extends StatelessWidget {
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text('${dayGreeting(dayPartNow())} · মোট বাকি',
-                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.muted)),
+                              style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.emerald)),
                           Text(taka(totalDue), style: numStyle(size: 34, color: AppColors.emeraldDark)),
                         ]),
                       ),
                       Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                        Text('${bn(dues.where((d) => d.due > 0).length)}টি দোকানে',
-                            style: numStyle(size: 13, color: AppColors.muted, weight: FontWeight.w700)),
-                        const SizedBox(height: 3),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(color: AppColors.lime, borderRadius: BorderRadius.circular(999)),
+                          child: Text('${bn(dues.where((d) => d.due > 0).length)}টি দোকানে',
+                              style: numStyle(size: 12, color: AppColors.emeraldDark)),
+                        ),
+                        const SizedBox(height: 6),
                         Text('পরিশোধ ${taka(totalPaid)}',
                             style: numStyle(size: 13, color: AppColors.emerald, weight: FontWeight.w700)),
                       ]),
@@ -375,37 +441,50 @@ class _CustomerHome extends StatelessWidget {
                 ),
               ]),
             ),
+            ),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 22),
           SectionTitle(
             title: 'দোকানসমূহ',
             accent: const Color(0xFF8B7BC7),
-            trailing: TextButton(onPressed: onSeeAllDues, child: const Text('সব দেখুন')),
+            trailing: TextButton(onPressed: onSeeAllDues, child: const Text('সব দেখুন', style: TextStyle(color: AppColors.emerald, fontWeight: FontWeight.w700))),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           for (var i = 0; i < dues.length; i++) ...[
             _SimpleShopRow(shop: dues[i], variant: i, onTap: () => onShop(i)),
             const SizedBox(height: 10),
           ],
-          const SizedBox(height: 36),
+          const SizedBox(height: 22),
           SectionTitle(
             title: 'সাম্প্রতিক লেনদেন',
             accent: AppColors.emerald,
-            trailing: TextButton(onPressed: onSeeHistory, child: const Text('সব লেনদেন')),
+            trailing: TextButton(onPressed: onSeeHistory, child: const Text('সব লেনদেন', style: TextStyle(color: AppColors.emerald, fontWeight: FontWeight.w700))),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           for (var i = 0; i < history.take(2).length; i++) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 14),
+            GlassCard(
+              radius: 20,
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
               child: Row(children: [
+                CircleAvatar(
+                  backgroundColor: [
+                    AppColors.yellowSoft,
+                    AppColors.lime,
+                    AppColors.lavender,
+                    AppColors.pinkSoft
+                  ][i % 4],
+                  child: Text(history[i].shop.characters.first,
+                      style: numStyle(size: 16, color: AppColors.emeraldDark)),
+                ),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(history[i].shop,
                             style: const TextStyle(
-                                fontSize: 15, fontWeight: FontWeight.w700)),
-                        const SizedBox(height: 2),
+                                fontWeight: FontWeight.w800)),
                         Text('${history[i].method} · ${history[i].when}',
                             style: const TextStyle(
                                 fontSize: 12.5, color: AppColors.muted)),
@@ -415,7 +494,7 @@ class _CustomerHome extends StatelessWidget {
                     style: numStyle(size: 16, color: AppColors.emeraldDark)),
               ]),
             ),
-            if (i == 0) const Divider(height: 1, color: Color(0xFFECE5D8)),
+            const SizedBox(height: 10),
           ],
         ]);
   }
@@ -430,21 +509,20 @@ class _SimpleShopRow extends StatelessWidget {
   final VoidCallback onTap;
 
   static const _colors = <Color>[
-    Color(0xFFD9EAD3),
-    Color(0xFFFCE5CD),
-    Color(0xFFD9D2E9),
-    Color(0xFFF4CCCC),
+    AppColors.yellowSoft,
+    AppColors.lime,
+    AppColors.lavender,
+    AppColors.pinkSoft,
   ];
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(20),
       child: GlassCard(
-        radius: 22,
-        tint: _colors[variant % _colors.length],
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        radius: 20,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         child: Row(children: [
           Container(
             width: 48,
@@ -461,8 +539,7 @@ class _SimpleShopRow extends StatelessWidget {
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(shop.shop,
-                  style: const TextStyle(
-                      fontSize: 15.5, fontWeight: FontWeight.w700)),
+                  style: const TextStyle(fontWeight: FontWeight.w800)),
               const SizedBox(height: 2),
               Text(shop.stall,
                   style:
@@ -499,38 +576,41 @@ class _CustomerDues extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(padding: const EdgeInsets.fromLTRB(20, 20, 20, 110), children: [
-      const ScreenHeader(
-          title: 'দোকানসমূহ', subtitle: 'যেসব দোকানে আপনার বাকি আছে'),
-      const SizedBox(height: 16),
+    return ListView(padding: const EdgeInsets.fromLTRB(20, 18, 20, 120), children: [
+      const Text('যেসব দোকানে আপনার বাকি আছে',
+          style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600)),
+      const Text('দোকানসমূহ',
+          style: TextStyle(
+              fontSize: 25,
+              fontWeight: FontWeight.w800,
+              color: AppColors.emeraldDark)),
+      const SizedBox(height: 18),
       GlassCard(
+        tint: AppColors.pinkSoft,
         padding: const EdgeInsets.all(16),
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('মোট বাকি',
-                  style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                  style: TextStyle(
+                      color: AppColors.muted, fontWeight: FontWeight.w600)),
               Text(taka(totalDue),
-                  style: const TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.danger)),
+                  style: numStyle(size: 26, color: AppColors.danger)),
             ]),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-                color: AppColors.pinkSoft,
+                color: AppColors.lime,
                 borderRadius: BorderRadius.circular(999)),
             child: Text('${bn(dues.where((d) => d.due > 0).length)}টি দোকান',
-                style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.danger)),
+                style: numStyle(size: 12, color: AppColors.emeraldDark)),
           ),
         ]),
       ),
-      const SizedBox(height: 14),
+      const SizedBox(height: 22),
+      const SectionTitle(title: 'সব দোকান', accent: Color(0xFFF2A65A)),
+      const SizedBox(height: 12),
       for (var i = 0; i < dues.length; i++) ...[
         ShopDueCard(shop: dues[i], variant: i, detailed: true, onTap: () => onShop(i)),
         const SizedBox(height: 12),
@@ -559,10 +639,10 @@ class ShopDueCard extends StatelessWidget {
   final bool detailed;
 
   static const _avatarColors = <Color>[
-    Color(0xFFD9EAD3),
-    Color(0xFFFCE5CD),
-    Color(0xFFD9D2E9),
-    Color(0xFFF4CCCC),
+    AppColors.yellowSoft,
+    AppColors.lime,
+    AppColors.lavender,
+    AppColors.pinkSoft,
   ];
 
   @override
@@ -570,10 +650,10 @@ class ShopDueCard extends StatelessWidget {
     final paid = shop.due <= 0;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(20),
       child: GlassCard(
         padding: const EdgeInsets.all(16),
-        radius: 22,
+        radius: 20,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Container(
@@ -605,9 +685,8 @@ class ShopDueCard extends StatelessWidget {
             ),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Text(taka(shop.due),
-                  style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
+                  style: numStyle(
+                      size: 18,
                       color: paid ? AppColors.emeraldDark : AppColors.danger)),
               Text(paid ? 'পরিশোধিত' : 'মোট বাকি',
                   style:

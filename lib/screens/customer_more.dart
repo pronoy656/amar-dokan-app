@@ -3,6 +3,28 @@ import '../data/mock_roles_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/store_illustration.dart';
 
+/// Owner-homepage header: muted subtitle over a big emerald-dark title.
+class _CustomerHeader extends StatelessWidget {
+  const _CustomerHeader({required this.title, this.subtitle});
+  final String title;
+  final String? subtitle;
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (subtitle != null)
+            Text(subtitle!,
+                style: const TextStyle(
+                    color: AppColors.muted, fontWeight: FontWeight.w600)),
+          Text(title,
+              style: const TextStyle(
+                  fontSize: 25,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.emeraldDark)),
+        ],
+      );
+}
+
 /// Customer ইতিহাস: every payment with its generated invoice.
 class CustomerHistoryScreen extends StatelessWidget {
   const CustomerHistoryScreen({super.key, required this.records});
@@ -11,17 +33,19 @@ class CustomerHistoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final totalPaid = records.fold<double>(0, (s, r) => s + r.amount);
-    return ListView(padding: const EdgeInsets.fromLTRB(20, 20, 20, 110), children: [
-      const ScreenHeader(
+    return ListView(padding: const EdgeInsets.fromLTRB(20, 18, 20, 120), children: [
+      const _CustomerHeader(
           title: 'লেনদেন', subtitle: 'আপনার সব পরিশোধ ও ইনভয়েস'),
       const SizedBox(height: 18),
       GlassCard(
+        tint: AppColors.lime,
+        padding: const EdgeInsets.all(16),
         child: Row(children: [
           Container(
             width: 52,
             height: 52,
             decoration: BoxDecoration(
-                color: AppColors.lime,
+                color: Colors.white.withValues(alpha: 0.65),
                 borderRadius: BorderRadius.circular(16)),
             child: const Icon(Icons.receipt_long_outlined,
                 color: AppColors.emeraldDark),
@@ -30,25 +54,29 @@ class CustomerHistoryScreen extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('মোট পরিশোধ করেছেন',
-                  style: TextStyle(fontSize: 13.5, color: AppColors.muted)),
+                  style: TextStyle(
+                      color: AppColors.muted, fontWeight: FontWeight.w600)),
               Text(taka(totalPaid),
-                  style: const TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.emeraldDark)),
+                  style: numStyle(size: 26, color: AppColors.emeraldDark)),
             ]),
           ),
-          Text('${bn(records.length)}টি ইনভয়েস',
-              style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.muted)),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.65),
+                borderRadius: BorderRadius.circular(999)),
+            child: Text('${bn(records.length)}টি ইনভয়েস',
+                style: numStyle(size: 12, color: AppColors.emeraldDark)),
+          ),
         ]),
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: 22),
+      const SectionTitle(title: 'সব লেনদেন'),
+      const SizedBox(height: 12),
       for (final record in records) ...[
         GlassCard(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          radius: 20,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
           child: Row(children: [
             Container(
               width: 48,
@@ -73,10 +101,7 @@ class CustomerHistoryScreen extends StatelessWidget {
             ),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Text(taka(record.amount),
-                  style: const TextStyle(
-                      fontSize: 16.5,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.emeraldDark)),
+                  style: numStyle(size: 16.5, color: AppColors.emeraldDark)),
               const SizedBox(height: 3),
               Container(
                 padding:
@@ -93,7 +118,7 @@ class CustomerHistoryScreen extends StatelessWidget {
             ]),
           ]),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
       ],
     ]);
   }
@@ -114,16 +139,32 @@ class CustomerNotificationsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final unread = items.where((n) => n.unread).length;
-    return ListView(padding: const EdgeInsets.fromLTRB(20, 20, 20, 110), children: [
-      ScreenHeader(
-          title: 'নোটিফিকেশন',
-          subtitle: unread == 0
-              ? 'সব পড়া হয়েছে'
-              : '${bn(unread)}টি নতুন নোটিফিকেশন'),
-      const SizedBox(height: 18),
+    return ListView(padding: const EdgeInsets.fromLTRB(20, 18, 20, 120), children: [
+      SectionTitle(
+        title: 'সাম্প্রতিক নোটিফিকেশন',
+        accent: const Color(0xFFF2A65A),
+        trailing: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+              color: unread == 0 ? AppColors.lime : AppColors.pinkSoft,
+              borderRadius: BorderRadius.circular(999)),
+          child: Text(
+              unread == 0
+                  ? 'সব পড়া হয়েছে'
+                  : '${bn(unread)}টি নতুন',
+              style: numStyle(
+                  size: 12,
+                  color: unread == 0
+                      ? AppColors.emeraldDark
+                      : AppColors.danger)),
+        ),
+      ),
+      const SizedBox(height: 12),
       for (final item in items) ...[
         GlassCard(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          radius: 20,
+          tint: item.unread ? AppColors.lavender : null,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Container(
               width: 48,
@@ -166,7 +207,7 @@ class CustomerNotificationsScreen extends StatelessWidget {
             ),
           ]),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
       ],
     ]);
   }
@@ -198,42 +239,59 @@ class CustomerProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(padding: const EdgeInsets.fromLTRB(20, 20, 20, 110), children: [
-      const ScreenHeader(title: 'আমার প্রোফাইল'),
+    return ListView(padding: const EdgeInsets.fromLTRB(20, 18, 20, 120), children: [
+      const _CustomerHeader(title: 'আমার প্রোফাইল', subtitle: 'আপনার তথ্য ও সেটিংস'),
       const SizedBox(height: 18),
       GlassCard(
+        tint: AppColors.lavender,
+        padding: const EdgeInsets.all(20),
         child: Column(children: [
-          const CustomerAvatar(size: 92),
+          const GlassCard(
+            radius: 999,
+            padding: EdgeInsets.all(5),
+            child: CustomerAvatar(size: 88),
+          ),
           const SizedBox(height: 14),
           Text(mockCustomer.name,
-              style:
-                  const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+              style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.emeraldDark)),
           const SizedBox(height: 3),
           Text(mockCustomer.email,
               style: const TextStyle(color: AppColors.muted)),
           const SizedBox(height: 18),
           Row(children: [
-            Expanded(child: _stat(taka(totalDue), 'মোট বাকি', AppColors.danger)),
+            Expanded(
+                child: _stat(taka(totalDue), 'মোট বাকি', AppColors.danger,
+                    AppColors.pinkSoft)),
             const SizedBox(width: 12),
             Expanded(
                 child: _stat('${bn(shopCount)}টি', 'দোকানে বাকি',
-                    AppColors.emeraldDark)),
+                    AppColors.emeraldDark, AppColors.lime)),
           ]),
         ]),
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: 22),
+      const SectionTitle(title: 'আমার তথ্য', accent: Color(0xFF8B7BC7)),
+      const SizedBox(height: 12),
       GlassCard(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+        radius: 20,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         child: Column(children: [
-          _tile(Icons.phone_outlined, 'মোবাইল নম্বর', mockCustomer.phone),
+          _tile(Icons.phone_outlined, 'মোবাইল নম্বর', mockCustomer.phone,
+              AppColors.yellowSoft),
           const Divider(height: 1, color: AppColors.border),
-          _tile(Icons.location_on_outlined, 'ঠিকানা', mockCustomer.area),
+          _tile(Icons.location_on_outlined, 'ঠিকানা', mockCustomer.area,
+              AppColors.lime),
           const Divider(height: 1, color: AppColors.border),
-          _tile(Icons.notifications_outlined, 'নোটিফিকেশন', 'চালু আছে'),
+          _tile(Icons.notifications_outlined, 'নোটিফিকেশন', 'চালু আছে',
+              AppColors.lavender),
           const Divider(height: 1, color: AppColors.border),
-          _tile(Icons.language_outlined, 'ভাষা', 'বাংলা'),
+          _tile(Icons.language_outlined, 'ভাষা', 'বাংলা', AppColors.pinkSoft),
           const Divider(height: 1, color: AppColors.border),
-          _tile(Icons.help_outline_rounded, 'সাহায্য', 'প্রশ্ন ও উত্তর'),
+          _tile(Icons.help_outline_rounded, 'সাহায্য', 'প্রশ্ন ও উত্তর',
+              AppColors.yellowSoft),
         ]),
       ),
       const SizedBox(height: 20),
@@ -256,30 +314,34 @@ class CustomerProfileScreen extends StatelessWidget {
     ]);
   }
 
-  Widget _stat(String value, String label, Color color) => Container(
+  Widget _stat(String value, String label, Color color, Color bg) =>
+      Container(
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.55),
+            color: bg.withValues(alpha: 0.85),
+            border: Border.all(
+                color: Colors.white.withValues(alpha: 0.85), width: 1.2),
             borderRadius: BorderRadius.circular(18)),
         child: Column(children: [
-          Text(value,
-              style: TextStyle(
-                  fontSize: 19, fontWeight: FontWeight.w800, color: color)),
+          Text(value, style: numStyle(size: 20, color: color)),
           const SizedBox(height: 2),
           Text(label,
-              style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
+              style: const TextStyle(
+                  fontSize: 12.5,
+                  color: AppColors.muted,
+                  fontWeight: FontWeight.w600)),
         ]),
       );
 
-  Widget _tile(IconData icon, String title, String value) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14),
+  Widget _tile(IconData icon, String title, String value, Color bg) =>
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 13),
         child: Row(children: [
           Container(
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-                color: AppColors.lime,
-                borderRadius: BorderRadius.circular(13)),
+                color: bg, borderRadius: BorderRadius.circular(13)),
             child: Icon(icon, size: 20, color: AppColors.emeraldDark),
           ),
           const SizedBox(width: 13),
@@ -287,7 +349,9 @@ class CustomerProfileScreen extends StatelessWidget {
               child: Text(title,
                   style: const TextStyle(
                       fontSize: 15.5, fontWeight: FontWeight.w700))),
-          Text(value, style: const TextStyle(color: AppColors.muted)),
+          Text(value,
+              style: const TextStyle(
+                  color: AppColors.muted, fontWeight: FontWeight.w600)),
           const SizedBox(width: 4),
           const Icon(Icons.chevron_right_rounded,
               size: 20, color: AppColors.muted),

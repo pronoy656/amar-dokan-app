@@ -35,40 +35,62 @@ class DueDetailScreen extends StatelessWidget {
                 Row(children: [
                   Container(
                     width: 56, height: 56,
-                    decoration: const BoxDecoration(color: Color(0xFFD9EAD3), shape: BoxShape.circle),
+                    decoration: BoxDecoration(
+                        color: const [
+                          AppColors.yellowSoft,
+                          AppColors.lime,
+                          AppColors.lavender,
+                          AppColors.pinkSoft
+                        ][variant % 4],
+                        shape: BoxShape.circle),
                     child: const Icon(Icons.storefront_rounded, size: 28, color: AppColors.emeraldDark),
                   ),
                   const SizedBox(width: 13),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(shop.shop, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                    Text(shop.shop, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.emeraldDark)),
                     Text(shop.stall, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
                   ])),
                 ]),
                 const SizedBox(height: 16),
                 GlassCard(
+                  tint: AppColors.pinkSoft,
+                  padding: const EdgeInsets.all(20),
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        Row(children: [
+                          const Text('এই দোকানে আপনার মোট বাকি',
+                              style: TextStyle(
+                                  color: AppColors.muted,
+                                  fontWeight: FontWeight.w600)),
+                          const Spacer(),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                                color: AppColors.lime,
+                                borderRadius: BorderRadius.circular(999)),
+                            child: Text(
+                                shop.due <= 0 ? 'পরিশোধিত' : 'বাকি আছে',
+                                style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.emeraldDark)),
+                          ),
+                        ]),
+                        Text(taka(shop.due),
+                            style: numStyle(size: 36, color: AppColors.danger)),
                         Text('${shop.area} · শেষ কেনাকাটা ${shop.lastBuy}',
                             style: const TextStyle(
                                 fontSize: 13.5, color: AppColors.muted)),
-                        const SizedBox(height: 6),
-                        const Text('এই দোকানে আপনার মোট বাকি',
-                            style: TextStyle(
-                                fontSize: 14, color: AppColors.muted)),
-                        Text(taka(shop.due),
-                            style: const TextStyle(
-                                fontSize: 34,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.danger)),
                       ]),
                 ),
-                const SizedBox(height: 16),
-                const Text('কী কী কিনেছেন',
-                    style:
-                        TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 10),
+                const SizedBox(height: 22),
+                const SectionTitle(
+                    title: 'কী কী কিনেছেন', accent: Color(0xFFF2A65A)),
+                const SizedBox(height: 12),
                 GlassCard(
+                  radius: 20,
                   child: Column(children: [
                     for (var i = 0; i < shop.items.length; i++) ...[
                       Row(children: [
@@ -76,7 +98,12 @@ class DueDetailScreen extends StatelessWidget {
                           width: 38,
                           height: 38,
                           decoration: BoxDecoration(
-                              color: AppColors.lime,
+                              color: const [
+                                AppColors.yellowSoft,
+                                AppColors.lime,
+                                AppColors.lavender,
+                                AppColors.pinkSoft
+                              ][i % 4],
                               borderRadius: BorderRadius.circular(12)),
                           child: const Icon(Icons.shopping_basket_outlined,
                               size: 19, color: AppColors.emeraldDark),
@@ -84,7 +111,9 @@ class DueDetailScreen extends StatelessWidget {
                         const SizedBox(width: 12),
                         Expanded(
                             child: Text(shop.items[i],
-                                style: const TextStyle(fontSize: 15))),
+                                style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600))),
                       ]),
                       if (i != shop.items.length - 1)
                         const Divider(height: 22, color: AppColors.border),
@@ -118,15 +147,18 @@ class CustomerTopBar extends StatelessWidget {
   Widget build(BuildContext context) => Row(children: [
         IconButton(
           onPressed: onBack ?? () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.arrow_back_rounded),
+          icon: const Icon(Icons.arrow_back_rounded,
+              color: AppColors.emeraldDark),
           style: IconButton.styleFrom(
               backgroundColor: Colors.white.withValues(alpha: 0.65)),
         ),
         const SizedBox(width: 10),
         Expanded(
           child: Text(title,
-              style:
-                  const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+              style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.emeraldDark)),
         ),
       ]);
 }
@@ -156,6 +188,8 @@ class PayMethodScreen extends StatelessWidget {
                 const CustomerTopBar(title: 'পরিশোধ করুন'),
                 const SizedBox(height: 20),
                 GlassCard(
+                  tint: AppColors.lavender,
+                  padding: const EdgeInsets.all(20),
                   child: Row(children: [
                     Expanded(
                       child: Column(
@@ -164,34 +198,41 @@ class PayMethodScreen extends StatelessWidget {
                             Text(shop.shop,
                                 style: const TextStyle(
                                     fontSize: 17,
-                                    fontWeight: FontWeight.w800)),
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.emeraldDark)),
                             Text(shop.area,
                                 style: const TextStyle(
                                     fontSize: 13.5, color: AppColors.muted)),
                           ]),
                     ),
-                    Text(taka(shop.due),
-                        style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.danger)),
+                    Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          const Text('মোট বাকি',
+                              style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.emerald)),
+                          Text(taka(shop.due),
+                              style:
+                                  numStyle(size: 26, color: AppColors.danger)),
+                        ]),
                   ]),
                 ),
                 const SizedBox(height: 22),
-                const Text('কীভাবে পরিশোধ করবেন?',
-                    style:
-                        TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                const SectionTitle(title: 'কীভাবে পরিশোধ করবেন?'),
                 const SizedBox(height: 12),
                 for (final (name, sub, color, icon) in _methods) ...[
                   InkWell(
-                    borderRadius: BorderRadius.circular(26),
+                    borderRadius: BorderRadius.circular(20),
                     onTap: () => Navigator.of(context).push(MaterialPageRoute(
                       builder: (_) => PayConfirmScreen(
                           shop: shop, method: name, color: color, onPaid: onPaid, onNavTab: onNavTab),
                     )),
                     child: GlassCard(
+                      radius: 20,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 18, vertical: 16),
+                          horizontal: 16, vertical: 14),
                       child: Row(children: [
                         Container(
                           width: 48,
@@ -300,68 +341,96 @@ class _State extends State<PayConfirmScreen> {
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
               children: [
                 CustomerTopBar(title: '${widget.method}-এ পরিশোধ'),
-                const SizedBox(height: 24),
-                Center(
-                  child: Container(
-                    width: 76,
-                    height: 76,
-                    decoration: BoxDecoration(
-                        color: widget.color.withValues(alpha: 0.14),
-                        shape: BoxShape.circle),
-                    child: Icon(
-                        isCard
-                            ? Icons.credit_card_rounded
-                            : Icons.phone_android_rounded,
-                        size: 36,
-                        color: widget.color),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Center(
-                  child: Text(
-                      '${widget.shop.shop}-এ ${taka(widget.shop.due)} পরিশোধ',
-                      style: const TextStyle(
-                          fontSize: 19, fontWeight: FontWeight.w800)),
-                ),
-                const SizedBox(height: 28),
-                Text(isCard ? 'কার্ড নম্বর' : '${widget.method} নম্বর',
-                    style: const TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 8),
-                TextFormField(
-                  controller: _number,
-                  keyboardType: TextInputType.phone,
-                  decoration: InputDecoration(
-                    hintText: isCard ? 'কার্ডের নম্বর' : 'মোবাইল নম্বর',
-                    prefixIcon: Icon(isCard
-                        ? Icons.credit_card_outlined
-                        : Icons.phone_outlined),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                const Text('পরিমাণ (টাকা)',
-                    style:
-                        TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 8),
-                TextFormField(
-                  controller: _amount,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.payments_outlined)),
-                ),
-                const SizedBox(height: 8),
-                const Text('পুরো বাকি অথবা আংশিক — যেকোনো পরিমাণ দিতে পারবেন।',
-                    style: TextStyle(fontSize: 13, color: AppColors.muted)),
-                const SizedBox(height: 28),
-                FilledButton(
-                  onPressed: _paying ? null : _pay,
-                  child: _paying
-                      ? const SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2.6, color: Colors.white))
-                      : Text('${taka(widget.shop.due)} পরিশোধ নিশ্চিত করুন'),
+                const SizedBox(height: 20),
+                GlassCard(
+                  tint: AppColors.lavender,
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Center(
+                          child: Container(
+                            width: 76,
+                            height: 76,
+                            decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.72),
+                                shape: BoxShape.circle),
+                            child: Icon(
+                                isCard
+                                    ? Icons.credit_card_rounded
+                                    : Icons.phone_android_rounded,
+                                size: 36,
+                                color: widget.color),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Center(
+                          child: Text(
+                              '${widget.shop.shop}-এ ${taka(widget.shop.due)} পরিশোধ',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.emeraldDark)),
+                        ),
+                        const SizedBox(height: 24),
+                        Text(isCard ? 'কার্ড নম্বর' : '${widget.method} নম্বর',
+                            style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.emeraldDark)),
+                        const SizedBox(height: 8),
+                        TextFormField(
+                          controller: _number,
+                          keyboardType: TextInputType.phone,
+                          style: numStyle(
+                              size: 16,
+                              color: AppColors.ink,
+                              weight: FontWeight.w700),
+                          decoration: InputDecoration(
+                            hintText:
+                                isCard ? 'কার্ডের নম্বর' : 'মোবাইল নম্বর',
+                            prefixIcon: Icon(
+                                isCard
+                                    ? Icons.credit_card_outlined
+                                    : Icons.phone_outlined,
+                                color: AppColors.emeraldDark),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        const Text('পরিমাণ (টাকা)',
+                            style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.emeraldDark)),
+                        const SizedBox(height: 8),
+                        TextFormField(
+                          controller: _amount,
+                          keyboardType: TextInputType.number,
+                          style: numStyle(
+                              size: 18, color: AppColors.emeraldDark),
+                          decoration: const InputDecoration(
+                              prefixIcon: Icon(Icons.payments_outlined,
+                                  color: AppColors.emeraldDark)),
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                            'পুরো বাকি অথবা আংশিক — যেকোনো পরিমাণ দিতে পারবেন।',
+                            style: TextStyle(
+                                fontSize: 13, color: AppColors.muted)),
+                        const SizedBox(height: 24),
+                        FilledButton(
+                          onPressed: _paying ? null : _pay,
+                          child: _paying
+                              ? const SizedBox(
+                                  width: 24,
+                                  height: 24,
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2.6, color: Colors.white))
+                              : Text(
+                                  '${taka(widget.shop.due)} পরিশোধ নিশ্চিত করুন'),
+                        ),
+                      ]),
                 ),
               ]),
         ),
@@ -389,10 +458,26 @@ class PaySuccessScreen extends StatelessWidget {
                   child: Container(
                     width: 96,
                     height: 96,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                          colors: [Color(0xFF0E7A5F), AppColors.emerald]),
+                      gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Color(0xFF0E7A5F),
+                            AppColors.emerald,
+                            AppColors.emeraldDark
+                          ]),
+                      border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.9),
+                          width: 1.4),
+                      boxShadow: [
+                        BoxShadow(
+                            color:
+                                AppColors.emerald.withValues(alpha: 0.38),
+                            blurRadius: 20,
+                            offset: const Offset(0, 8)),
+                      ],
                     ),
                     child: const Icon(Icons.check_rounded,
                         size: 52, color: Colors.white),
@@ -401,8 +486,10 @@ class PaySuccessScreen extends StatelessWidget {
                 const SizedBox(height: 20),
                 const Center(
                   child: Text('পরিশোধ সফল হয়েছে!',
-                      style:
-                          TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+                      style: TextStyle(
+                          fontSize: 25,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.emeraldDark)),
                 ),
                 const SizedBox(height: 6),
                 Center(
@@ -414,19 +501,31 @@ class PaySuccessScreen extends StatelessWidget {
                 const SizedBox(height: 26),
                 // Generated invoice
                 GlassCard(
+                  tint: AppColors.lavender,
+                  padding: const EdgeInsets.all(20),
                   child: Column(children: [
                     Row(children: [
-                      const Icon(Icons.receipt_long_outlined,
-                          color: AppColors.emerald),
-                      const SizedBox(width: 10),
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                            color: AppColors.lime,
+                            borderRadius: BorderRadius.circular(13)),
+                        child: const Icon(Icons.receipt_long_outlined,
+                            size: 21, color: AppColors.emeraldDark),
+                      ),
+                      const SizedBox(width: 11),
                       const Text('ইনভয়েস',
                           style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w800)),
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.emeraldDark)),
                       const Spacer(),
                       Text(bn(record.invoiceNo),
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.muted)),
+                          style: numStyle(
+                              size: 13.5,
+                              color: AppColors.muted,
+                              weight: FontWeight.w700)),
                     ]),
                     const Divider(height: 26, color: AppColors.border),
                     _row('দোকান', shop.shop),
@@ -440,10 +539,8 @@ class PaySuccessScreen extends StatelessWidget {
                               fontSize: 16, fontWeight: FontWeight.w800)),
                       const Spacer(),
                       Text(taka(record.amount),
-                          style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.emeraldDark)),
+                          style: numStyle(
+                              size: 22, color: AppColors.emeraldDark)),
                     ]),
                   ]),
                 ),
