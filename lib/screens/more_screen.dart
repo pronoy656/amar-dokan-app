@@ -33,16 +33,14 @@ class MoreScreen extends StatelessWidget {
             subtitle: role.isAdmin ? 'প্ল্যাটফর্ম অ্যাডমিন' : 'রহিম স্টোর'),
         const SizedBox(height: 20),
         GlassCard(
+          tint: AppColors.lavender,
           padding: const EdgeInsets.all(18),
           child: Row(children: [
             CircleAvatar(
               radius: 27,
               backgroundColor: AppColors.lime,
               child: Text(role.personName.characters.first,
-                  style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.emeraldDark)),
+                  style: numStyle(size: 20, color: AppColors.emeraldDark)),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -68,45 +66,75 @@ class MoreScreen extends StatelessWidget {
               ),
           ]),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 22),
+        const SectionTitle(title: 'দোকান পরিচালনা'),
+        const SizedBox(height: 12),
         GlassCard(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           child: Column(children: [
-            _Item(Icons.receipt_long_outlined, 'ইনভয়েস',
+            _Item(Icons.receipt_long_outlined, 'ইনভয়েস', AppColors.lavender,
                 () => _open(context, const InvoicesScreen())),
-            _Item(Icons.wallet_outlined, 'খরচ',
+            _Item(Icons.wallet_outlined, 'খরচ', AppColors.pinkSoft,
                 () => _open(context, const ExpensesScreen())),
             if (isOwner) ...[
-              _Item(Icons.bar_chart_outlined, 'রিপোর্ট',
+              _Item(Icons.bar_chart_outlined, 'রিপোর্ট', AppColors.lime,
                   () => _open(context, const ReportsScreen())),
               _Item(Icons.people_outline_rounded, 'কর্মচারী',
+                  AppColors.yellowSoft,
                   () => _open(context, const StaffScreen())),
               _Item(Icons.workspace_premium_outlined, 'বিলিং ও Pro',
+                  AppColors.lavender,
                   () => _open(context, const BillingScreen())),
-              _Item(Icons.settings_outlined, 'দোকানের সেটিংস',
+              _Item(Icons.settings_outlined, 'দোকানের সেটিংস', AppColors.lime,
                   () => _open(context, const SettingsScreen())),
             ],
             if (role.isStaff)
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 10, 16, 12),
-                child: Text(
-                    'কর্মচারী হিসেবে আপনি বিক্রি, বাকি আদায় ও খরচ যোগ করতে পারবেন। মালিকের প্যানেল ও বিলিং শুধু মালিকের জন্য।',
-                    style: TextStyle(
-                        fontSize: 13.5, color: AppColors.muted, height: 1.5)),
+              Container(
+                margin: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.yellowSoft.withValues(alpha: 0.72),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: const Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.info_outline_rounded,
+                        size: 20, color: AppColors.emeraldDark),
+                    SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                          'কর্মচারী হিসেবে আপনি বিক্রি, বাকি আদায় ও খরচ যোগ করতে পারবেন। মালিকের প্যানেল ও বিলিং শুধু মালিকের জন্য।',
+                          style: TextStyle(
+                              fontSize: 13.5,
+                              color: AppColors.muted,
+                              height: 1.5)),
+                    ),
+                  ],
+                ),
               ),
             ListTile(
-              leading: const Icon(Icons.logout_rounded,
-                  color: AppColors.danger),
+              leading: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppColors.pinkSoft,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.logout_rounded,
+                    size: 20, color: AppColors.danger),
+              ),
               title: const Text('লগআউট',
-                  style: TextStyle(color: AppColors.danger)),
+                  style: TextStyle(
+                      color: AppColors.danger, fontWeight: FontWeight.w700)),
               onTap: onLogout,
             ),
           ]),
         ),
         const SizedBox(height: 22),
-        const Text('ডেমো: role বদলে UI দেখুন',
-            style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 6),
+        const SectionTitle(
+            title: 'ডেমো: role বদলে UI দেখুন', accent: Color(0xFF6C3CE9)),
+        const SizedBox(height: 8),
         const Text(
             'আসল app-এ login-এর পর role নিজে থেকেই ঠিক হবে। এখানে শুধু preview-এর জন্য বদলানো যাচ্ছে।',
             style: TextStyle(fontSize: 13, color: AppColors.muted, height: 1.5)),
@@ -131,14 +159,23 @@ class MoreScreen extends StatelessWidget {
 }
 
 class _Item extends StatelessWidget {
-  const _Item(this.icon, this.title, this.onTap);
+  const _Item(this.icon, this.title, this.tint, this.onTap);
   final IconData icon;
   final String title;
+  final Color tint;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => ListTile(
-        leading: Icon(icon, color: AppColors.emeraldDark),
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+        leading: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: tint,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(icon, size: 21, color: AppColors.emeraldDark),
+        ),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
         trailing: const Icon(Icons.chevron_right_rounded,
             color: AppColors.muted),
         onTap: onTap,

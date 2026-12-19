@@ -12,7 +12,7 @@ class DashboardScreen extends StatelessWidget {
     final totalDue = mockDues.fold<double>(0, (s, d) => s + d.due);
     final lowStock = mockProducts.where((p) => p.isLowStock).toList();
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 120),
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 110),
       children: [
         Row(children: [
           Expanded(
@@ -39,7 +39,7 @@ class DashboardScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(color: AppColors.lime, borderRadius: BorderRadius.circular(999)),
-                child: Text('+${bn(18)}%', style: const TextStyle(color: AppColors.emeraldDark, fontWeight: FontWeight.w800, fontSize: 12)),
+                child: Text('+${bn(18)}%', style: numStyle(size: 12, color: AppColors.emeraldDark)),
               ),
             ]),
             Text(taka(12450), style: numStyle(size: 42, color: AppColors.emeraldDark)),

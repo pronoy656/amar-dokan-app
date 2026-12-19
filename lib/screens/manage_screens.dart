@@ -12,11 +12,12 @@ class StaffScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return SubScreen(
       title: 'কর্মচারী',
+      subtitle: 'আমন্ত্রণ ও কর্মচারীর তালিকা',
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         GlassCard(
+          tint: AppColors.lavender,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('কর্মচারী আমন্ত্রণ (Staff Invite)',
-                style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800)),
+            const SectionTitle(title: 'কর্মচারী আমন্ত্রণ (Staff Invite)'),
             const SizedBox(height: 6),
             const Text(
                 'কর্মচারীর ইমেইল দিন, আমন্ত্রণের লিংক পাঠানো হবে। কর্মচারী বিক্রি ও বাকি আদায় করতে পারবেন, কিন্তু মালিকের প্যানেল, বিলিং বা মুছে ফেলা পারবেন না।',
@@ -32,31 +33,36 @@ class StaffScreen extends StatelessWidget {
                 onPressed: () {}, child: const Text('আমন্ত্রণ পাঠান')),
           ]),
         ),
-        const SizedBox(height: 20),
-        const Text('বর্তমান কর্মচারী',
-            style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 22),
+        const SectionTitle(title: 'বর্তমান কর্মচারী', accent: Color(0xFFF2A65A)),
         const SizedBox(height: 12),
-        for (final s in mockStaff) ...[
+        for (var i = 0; i < mockStaff.length; i++) ...[
           GlassCard(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            radius: 20,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
             child: Row(children: [
               CircleAvatar(
-                radius: 23,
-                backgroundColor: AppColors.lime,
-                child: Text(s.name.characters.first,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.emeraldDark)),
+                radius: 24,
+                backgroundColor: const [
+                  AppColors.lime,
+                  AppColors.yellowSoft,
+                  AppColors.lavender,
+                  AppColors.pinkSoft,
+                ][i % 4],
+                child: Text(mockStaff[i].name.characters.first,
+                    style: numStyle(size: 16, color: AppColors.emeraldDark)),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(s.name,
+                  Text(mockStaff[i].name,
                       style: const TextStyle(
                           fontSize: 16, fontWeight: FontWeight.w700)),
-                  Text('${bn(s.phone)} · ${s.since} থেকে',
-                      style: const TextStyle(
-                          fontSize: 13, color: AppColors.muted)),
+                  Text('${bn(mockStaff[i].phone)}\n${mockStaff[i].since} থেকে',
+                      style: numStyle(
+                          size: 13,
+                          color: AppColors.muted,
+                          weight: FontWeight.w700)),
                 ]),
               ),
               Container(
@@ -86,7 +92,8 @@ class BillingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return SubScreen(
       title: 'বিলিং ও Pro',
-      child: Column(children: [
+      subtitle: 'সাবস্ক্রিপশন ও পরিশোধের ইতিহাস',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Container(
           padding: const EdgeInsets.all(22),
           decoration: BoxDecoration(
@@ -116,8 +123,11 @@ class BillingScreen extends StatelessWidget {
               ),
             ]),
             const SizedBox(height: 8),
-            const Text('মাসে ৳৪৯৯ · মেয়াদ ১৫ জানুয়ারি ২০২৭ পর্যন্ত',
-                style: TextStyle(fontSize: 14.5, color: Colors.white70)),
+            Text('মাসে ৳৪৯৯ · মেয়াদ ১৫ জানুয়ারি ২০২৭ পর্যন্ত',
+                style: numStyle(
+                    size: 14.5,
+                    color: Colors.white70,
+                    weight: FontWeight.w700)),
             const SizedBox(height: 18),
             for (final f in [
               'বাকির SMS রিমাইন্ডার পরিশোধের লিংকসহ',
@@ -139,17 +149,19 @@ class BillingScreen extends StatelessWidget {
           ]),
         ),
         const SizedBox(height: 18),
-        FilledButton(
-            onPressed: () {}, child: const Text('Pro নবায়ন করুন — ৳৪৯৯')),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+              onPressed: () {}, child: const Text('Pro নবায়ন করুন — ৳৪৯৯')),
+        ),
         const SizedBox(height: 10),
         const Text('বিকাশ, নগদ, রকেট ও কার্ডে পরিশোধ করা যাবে',
             style: TextStyle(fontSize: 13.5, color: AppColors.muted)),
         const SizedBox(height: 22),
+        const SectionTitle(title: 'পরিশোধের ইতিহাস', accent: Color(0xFFF2A65A)),
+        const SizedBox(height: 12),
         GlassCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('পরিশোধের ইতিহাস',
-                style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 12),
             for (final (date, method) in [
               ('১৬ ডিসেম্বর ২০২৬', 'বিকাশ'),
               ('১৬ নভেম্বর ২০২৬', 'বিকাশ'),
@@ -157,9 +169,10 @@ class BillingScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Row(children: [
-                  Expanded(child: Text('$date · $method')),
-                  const Text('৳৪৯৯',
-                      style: TextStyle(fontWeight: FontWeight.w800)),
+                  Expanded(
+                      child: Text('$date · $method',
+                          style: numStyle(size: 14.5, weight: FontWeight.w700))),
+                  Text('৳৪৯৯', style: numStyle(size: 15)),
                 ]),
               ),
           ]),
@@ -175,7 +188,10 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return SubScreen(
       title: 'দোকানের সেটিংস',
-      child: Column(children: [
+      subtitle: 'দোকানের তথ্য ও সতর্কতা',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const SectionTitle(title: 'দোকানের তথ্য'),
+        const SizedBox(height: 12),
         GlassCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('দোকানের নাম',
@@ -193,17 +209,21 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: 8),
             TextFormField(
                 initialValue: '01712-000111',
+                style: numStyle(size: 15.5, weight: FontWeight.w700),
                 keyboardType: TextInputType.phone),
             const SizedBox(height: 20),
             FilledButton(onPressed: () {}, child: const Text('সংরক্ষণ করুন')),
           ]),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 22),
+        const SectionTitle(title: 'সতর্কতা ও রিপোর্ট', accent: Color(0xFF6C3CE9)),
+        const SizedBox(height: 12),
         GlassCard(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           child: Column(children: [
             SwitchListTile(
               value: true,
+              activeThumbColor: AppColors.emerald,
               onChanged: (_) {},
               title: const Text('কম স্টকের সতর্কতা'),
               subtitle: const Text('পণ্য কমে গেলে জানিয়ে দেবে'),
@@ -211,6 +231,7 @@ class SettingsScreen extends StatelessWidget {
             const Divider(height: 1, indent: 16, endIndent: 16),
             SwitchListTile(
               value: true,
+              activeThumbColor: AppColors.emerald,
               onChanged: (_) {},
               title: const Text('রাতের রিপোর্ট (Pro)'),
               subtitle: const Text('প্রতিদিন রাতে দিনের হিসাব'),

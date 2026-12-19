@@ -18,14 +18,24 @@ class _PosScreenState extends State<PosScreen> {
         (sum, p) => sum + p.price * (_cart[p.id] ?? 0),
       );
 
+  int get _itemCount => _cart.values.fold(0, (sum, qty) => sum + qty);
+
   @override
   Widget build(BuildContext context) {
+    const tints = [
+      AppColors.yellowSoft,
+      AppColors.lime,
+      AppColors.lavender,
+      AppColors.pinkSoft,
+    ];
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 110),
       children: [
         const ScreenHeader(
             title: 'বিক্রি', subtitle: 'পণ্যে ছোঁয়া দিলেই কার্টে যোগ হবে'),
-        const SizedBox(height: 20),
+        const SizedBox(height: 18),
+        const SectionTitle(title: 'পণ্য বেছে নিন'),
+        const SizedBox(height: 12),
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -33,46 +43,66 @@ class _PosScreenState extends State<PosScreen> {
             crossAxisCount: 2,
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
-            childAspectRatio: 1.28,
+            childAspectRatio: 1.41,
           ),
           itemCount: mockProducts.length,
           itemBuilder: (context, i) {
             final p = mockProducts[i];
             final qty = _cart[p.id] ?? 0;
-            return Card(
+            return GlassCard(
+              radius: 20,
+              tint: qty > 0 ? AppColors.lavender : null,
+              padding: EdgeInsets.zero,
               child: InkWell(
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(20),
                 onTap: () => setState(() => _cart[p.id] = qty + 1),
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(13),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          color: tints[i % tints.length],
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(Icons.inventory_2_outlined,
+                            size: 19, color: AppColors.emeraldDark),
+                      ),
+                      const SizedBox(height: 6),
                       Text(p.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w800)),
+                              fontSize: 15.5, fontWeight: FontWeight.w800)),
                       const Spacer(),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Expanded(
                             child: Text('${taka(p.price)} / ${p.unit}',
-                                style:
-                                    const TextStyle(color: AppColors.muted)),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: numStyle(
+                                    size: 13.5,
+                                    color: AppColors.muted,
+                                    weight: FontWeight.w700)),
                           ),
                           if (qty > 0)
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 6),
+                                  horizontal: 11, vertical: 5),
                               decoration: BoxDecoration(
                                 color: AppColors.emerald,
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text('কার্টে ${bn(qty)}',
-                                  style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700)),
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  style: numStyle(
+                                      size: 12.5, color: Colors.white)),
                             )
                           else
                             Container(
@@ -94,51 +124,54 @@ class _PosScreenState extends State<PosScreen> {
             );
           },
         ),
-        const SizedBox(height: 16),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('কার্ট',
-                    style:
-                        TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 12),
-                if (_cart.isEmpty)
-                  const Text('কার্ট খালি', style: TextStyle(color: AppColors.muted))
-                else
-                  for (final p in mockProducts.where((p) => (_cart[p.id] ?? 0) > 0))
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(
-                        children: [
-                          Expanded(
-                              child: Text('${p.name} × ${bn(_cart[p.id]!)}')),
-                          Text(taka(p.price * _cart[p.id]!),
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.w700)),
-                        ],
-                      ),
+        const SizedBox(height: 18),
+        SectionTitle(
+          title: 'কার্ট',
+          accent: const Color(0xFF6C3CE9),
+          trailing: Text('${bn(_itemCount)}টি পণ্য',
+              style: numStyle(
+                  size: 13, color: AppColors.muted, weight: FontWeight.w700)),
+        ),
+        const SizedBox(height: 12),
+        GlassCard(
+          tint: AppColors.lavender,
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (_cart.isEmpty)
+                const Text('কার্ট খালি', style: TextStyle(color: AppColors.muted))
+              else
+                for (final p
+                    in mockProducts.where((p) => (_cart[p.id] ?? 0) > 0))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 9),
+                    child: Row(
+                      children: [
+                        Expanded(
+                            child: Text('${p.name} × ${bn(_cart[p.id]!)}',
+                                style: numStyle(
+                                    size: 14.5, weight: FontWeight.w700))),
+                        Text(taka(p.price * _cart[p.id]!),
+                            style: numStyle(size: 15)),
+                      ],
                     ),
-                const Divider(height: 24),
-                Row(
-                  children: [
-                    const Expanded(
-                        child: Text('মোট',
-                            style: TextStyle(fontWeight: FontWeight.w800))),
-                    Text(taka(_total),
-                        style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.emerald)),
-                  ],
-                ),
-              ],
-            ),
+                  ),
+              const Divider(height: 18, color: Colors.white),
+              Row(
+                children: [
+                  const Expanded(
+                      child: Text('মোট',
+                          style: TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.w800))),
+                  Text(taka(_total),
+                      style: numStyle(size: 21, color: AppColors.emeraldDark)),
+                ],
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         FilledButton(
           onPressed: _total == 0
               ? null
