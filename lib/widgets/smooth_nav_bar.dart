@@ -86,19 +86,19 @@ class _SmoothNavBarState extends State<SmoothNavBar> {
                                 end: Alignment.bottomRight,
                                 colors: [
                                   AppColors.purpleLight,
-                                  AppColors.emerald,
-                                  AppColors.emeraldDark,
+                                  AppColors.purple,
+                                  AppColors.purpleDark,
                                 ],
                               ),
                               borderRadius: BorderRadius.circular(999),
                               border: Border.all(
-                                color: AppColors.emeraldDark.withValues(
+                                color: AppColors.purpleDark.withValues(
                                   alpha: 0.55,
                                 ),
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.emerald.withValues(
+                                  color: AppColors.purple.withValues(
                                     alpha: 0.38,
                                   ),
                                   blurRadius: 14,

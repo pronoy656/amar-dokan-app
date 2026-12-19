@@ -4,15 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
-  /// Primary accent is now purple across the whole app (splash button
-  /// purple), mixed through nav, buttons, cards and section accents.
-  /// The old `emerald` names stay as aliases so every screen picks the
-  /// new colour up without a rename sweep.
+  /// Emerald is the app accent again. Purple is kept only where it
+  /// belongs: the splash button and the bottom-nav active pill.
   static const purple = Color(0xFF6C3CE9);
   static const purpleLight = Color(0xFF8B5CF6);
   static const purpleDark = Color(0xFF3B1470);
-  static const emerald = purple;
-  static const emeraldDark = purpleDark;
+  static const emerald = Color(0xFF0B6350);
+  static const emeraldDark = Color(0xFF074A3C);
   static const cream = Color(0xFFF3EAD8);
   static const border = Color(0xFFE3D9F5);
   static const yellow = Color(0xFFF6D34A);
@@ -22,8 +20,8 @@ class AppColors {
   static const limeBar = Color(0xFFC4E8A6);
   static const limeBarStrong = Color(0xFFA5D977);
   static const pinkSoft = Color(0xFFFDECEC);
-  static const ink = Color(0xFF221A33);
-  static const muted = Color(0xFF6E6484);
+  static const ink = Color(0xFF1C2B25);
+  static const muted = Color(0xFF66736C);
   static const danger = Color(0xFFDC2626);
 }
 
@@ -185,15 +183,51 @@ class ScreenHeader extends StatelessWidget {
   }
 }
 
-/// App background: solid clean cream, no gradient.
+/// App background: deep cream-lavender gradient with soft colour
+/// blobs (lavender top-left, yellow, lime), as before.
 class GlassBackground extends StatelessWidget {
   const GlassBackground({super.key, required this.child, this.purpleTop = true});
   final Widget child;
   final bool purpleTop;
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(color: AppColors.cream, child: child);
+    return Stack(children: [
+      const Positioned.fill(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFE6D9F8), Color(0xFFF3EAD8), Color(0xFFE6F0CC)],
+            ),
+          ),
+        ),
+      ),
+      Positioned(
+        top: -90, left: -70,
+        child: _blob(const Color(0xFFC9B8F0).withValues(alpha: 0.60), 260),
+      ),
+      Positioned(
+        top: 120, right: -100,
+        child: _blob(const Color(0xFFF5D98B).withValues(alpha: 0.50), 240),
+      ),
+      Positioned(
+        bottom: -110, left: -60,
+        child: _blob(const Color(0xFFC8E6A8).withValues(alpha: 0.50), 280),
+      ),
+      child,
+    ]);
   }
+
+  Widget _blob(Color color, double size) => IgnorePointer(
+        child: ImageFiltered(
+          imageFilter: ImageFilter.blur(sigmaX: 45, sigmaY: 45),
+          child: Container(
+          width: size, height: size,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+          ),
+        ),
+      );
 }
 
 /// Frosted glass card: translucent white, white rim, soft shadow.
