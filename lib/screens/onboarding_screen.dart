@@ -1,15 +1,49 @@
 import 'package:flutter/material.dart';
-import '../theme/app_theme.dart';
 
-/// Splash/onboarding: three panels exactly as the reference design
-/// (same avatar, same text, same colours) — cropped panel artwork
-/// fills each screen, with skip and next controls overlaid.
+/// Splash/onboarding exactly as the reference design: same avatar
+/// artwork (uploaded to assets/splash), same text, same colours.
+/// 1) Shop — Manage · Track · Grow
+/// 2) Your Shop — Now in Your Hand
+/// 3) Smarter Shop — Better Business
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, required this.onDone});
   final VoidCallback onDone;
   @override
   State<OnboardingScreen> createState() => _State();
 }
+
+class _Splash {
+  const _Splash(this.image, this.title, this.subtitle, this.headline, this.body);
+  final String image;
+  final String title;
+  final String subtitle;
+  final String headline;
+  final String body;
+}
+
+const _pages = <_Splash>[
+  _Splash(
+    'assets/splash/shop_splash_avatar_1.png',
+    'Shop',
+    'Manage • Track • Grow',
+    'দোকানের হিসাব\nএখন একদম স্বচ্ছ কাঁচের মতো!',
+    'প্রতিদিনের হিসাব এক নজরে।',
+  ),
+  _Splash(
+    'assets/splash/shop_splash_avatar_2.png',
+    'Your Shop',
+    'Now in Your Hand',
+    'আপনার দোকান\nএখন আপনার হাতে।',
+    'যেকোনো সময়, যেকোনো জায়গা থেকে\nদোকানের হিসাব দেখুন ও পরিচালনা করুন।',
+  ),
+  _Splash(
+    'assets/splash/shop_splash_avatar_3.png',
+    'Smarter Shop',
+    'Better Business',
+    'স্মার্ট হন, এগিয়ে যান!',
+    'সঠিক হিসাব, সঠিক সিদ্ধান্ত —\nআপনার ব্যবসাকে আরও বড় করুন।',
+  ),
+];
 
 class _State extends State<OnboardingScreen> {
   final _c = PageController();
@@ -24,64 +58,108 @@ class _State extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF7EFE3),
-      body: Stack(children: [
-        Column(children: [
-          Expanded(child: PageView(
-          controller: _c,
-          onPageChanged: (i) => setState(() => _page = i),
-          children: [
-            for (var i = 1; i <= 3; i++)
-              Image.asset('assets/splash/splash-$i.png',
-                  fit: BoxFit.cover, width: double.infinity, height: double.infinity),
-          ],
-          )),
-          const SizedBox(height: 86),
-        ]),
-        SafeArea(
-          child: Align(
-            alignment: Alignment.topRight,
+      body: SafeArea(
+        child: Column(children: [
+          Align(
+            alignment: Alignment.centerRight,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(0, 10, 18, 0),
+              padding: const EdgeInsets.fromLTRB(0, 8, 18, 0),
               child: TextButton(
                 onPressed: widget.onDone,
-                style: TextButton.styleFrom(
-                  backgroundColor: Colors.white.withValues(alpha: 0.75),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(999)),
-                ),
                 child: const Text('এড়িয়ে যান',
                     style: TextStyle(
-                        color: AppColors.emeraldDark,
+                        color: Color(0xFF6C3CE9),
                         fontWeight: FontWeight.w700)),
               ),
             ),
           ),
-        ),
-        SafeArea(
-          child: Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(22, 0, 22, 22),
-              child: SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: FilledButton(
-                  onPressed: _next,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF6C3CE9),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999)),
-                  ),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text(_page == 2 ? 'শুরু করুন' : 'পরবর্তী'),
-                    const SizedBox(width: 8),
-                    const Icon(Icons.arrow_forward_rounded, size: 20),
-                  ]),
+          Expanded(
+            child: PageView(
+              controller: _c,
+              onPageChanged: (i) => setState(() => _page = i),
+              children: [for (final p in _pages) _SplashPage(p)],
+            ),
+          ),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            for (var i = 0; i < 3; i++)
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: i == _page
+                      ? const Color(0xFF6C3CE9)
+                      : const Color(0xFFD8D2C4),
                 ),
+              ),
+          ]),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 18, 22, 22),
+            child: SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: FilledButton(
+                onPressed: _next,
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF6C3CE9),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999)),
+                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text(_page == 2 ? 'শুরু করুন' : 'পরবর্তী'),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.arrow_forward_rounded, size: 20),
+                ]),
               ),
             ),
           ),
+        ]),
+      ),
+    );
+  }
+}
+
+class _SplashPage extends StatelessWidget {
+  const _SplashPage(this.p);
+  final _Splash p;
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Column(children: [
+        const SizedBox(height: 8),
+        Text(p.title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                fontSize: 42,
+                fontWeight: FontWeight.w900,
+                color: Color(0xFF111111),
+                letterSpacing: -0.5)),
+        const SizedBox(height: 4),
+        Text(p.subtitle,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF222222))),
+        Expanded(
+          child: Image.asset(p.image, fit: BoxFit.contain),
         ),
+        Text(p.headline,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                fontSize: 26,
+                height: 1.35,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF111111))),
+        const SizedBox(height: 10),
+        Text(p.body,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                fontSize: 15.5, height: 1.5, color: Color(0xFF444444))),
+        const SizedBox(height: 18),
       ]),
     );
   }
