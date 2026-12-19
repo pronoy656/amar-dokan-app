@@ -4,6 +4,7 @@ import '../theme/app_theme.dart';
 import '../widgets/app_logo.dart';
 import '../widgets/customer_nav_bar.dart';
 import '../widgets/store_illustration.dart' show CustomerAvatar;
+import '../widgets/village_scene.dart';
 import 'customer_more.dart';
 import 'customer_pay.dart';
 
@@ -335,41 +336,62 @@ class _CustomerHome extends StatelessWidget {
                 ),
             ]),
           ]),
-          const SizedBox(height: 36),
-          const Text('মোট বাকি',
-              style: TextStyle(fontSize: 14, color: AppColors.muted)),
-          const SizedBox(height: 4),
-          Text(taka(totalDue),
-              style: const TextStyle(
-                  fontSize: 44,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.ink)),
-          const SizedBox(height: 6),
-          Text(
-              '${bn(dues.where((d) => d.due > 0).length)}টি দোকানে · মোট পরিশোধ করেছেন ${taka(totalPaid)}',
-              style: const TextStyle(fontSize: 13.5, color: AppColors.muted)),
-          const SizedBox(height: 40),
-          Row(children: [
-            const Expanded(
-              child: Text('দোকানসমূহ',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 22),
+          // Full-width total-due card over a 2D village scenario
+          // that changes with the time of day.
+          ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: SizedBox(
+              height: 196,
+              child: Stack(children: [
+                const Positioned.fill(child: VillageScene()),
+                Positioned(
+                  left: 18, right: 18, bottom: 14,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.82),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
+                    ),
+                    child: Row(children: [
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('${dayGreeting(dayPartNow())} · মোট বাকি',
+                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.muted)),
+                          Text(taka(totalDue), style: numStyle(size: 34, color: AppColors.emeraldDark)),
+                        ]),
+                      ),
+                      Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                        Text('${bn(dues.where((d) => d.due > 0).length)}টি দোকানে',
+                            style: numStyle(size: 13, color: AppColors.muted, weight: FontWeight.w700)),
+                        const SizedBox(height: 3),
+                        Text('পরিশোধ ${taka(totalPaid)}',
+                            style: numStyle(size: 13, color: AppColors.emerald, weight: FontWeight.w700)),
+                      ]),
+                    ]),
+                  ),
+                ),
+              ]),
             ),
-            TextButton(onPressed: onSeeAllDues, child: const Text('সব দেখুন')),
-          ]),
+          ),
+          const SizedBox(height: 28),
+          SectionTitle(
+            title: 'দোকানসমূহ',
+            accent: const Color(0xFF8B7BC7),
+            trailing: TextButton(onPressed: onSeeAllDues, child: const Text('সব দেখুন')),
+          ),
           const SizedBox(height: 8),
           for (var i = 0; i < dues.length; i++) ...[
             _SimpleShopRow(shop: dues[i], variant: i, onTap: () => onShop(i)),
-            if (i != dues.length - 1)
-              const Divider(height: 1, color: Color(0xFFECE5D8)),
+            const SizedBox(height: 10),
           ],
           const SizedBox(height: 36),
-          Row(children: [
-            const Expanded(
-              child: Text('সাম্প্রতিক লেনদেন',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-            ),
-            TextButton(onPressed: onSeeHistory, child: const Text('সব লেনদেন')),
-          ]),
+          SectionTitle(
+            title: 'সাম্প্রতিক লেনদেন',
+            accent: AppColors.emerald,
+            trailing: TextButton(onPressed: onSeeHistory, child: const Text('সব লেনদেন')),
+          ),
           const SizedBox(height: 8),
           for (var i = 0; i < history.take(2).length; i++) ...[
             Padding(
@@ -389,10 +411,7 @@ class _CustomerHome extends StatelessWidget {
                       ]),
                 ),
                 Text(taka(history[i].amount),
-                    style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.emeraldDark)),
+                    style: numStyle(size: 16, color: AppColors.emeraldDark)),
               ]),
             ),
             if (i == 0) const Divider(height: 1, color: Color(0xFFECE5D8)),
@@ -420,8 +439,11 @@ class _SimpleShopRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16),
+      borderRadius: BorderRadius.circular(22),
+      child: GlassCard(
+        radius: 22,
+        tint: _colors[variant % _colors.length],
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(children: [
           Container(
             width: 48,
@@ -448,9 +470,8 @@ class _SimpleShopRow extends StatelessWidget {
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text(taka(shop.due),
-                style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
+                style: numStyle(
+                    size: 17,
                     color: shop.due <= 0
                         ? AppColors.emeraldDark
                         : AppColors.danger)),
