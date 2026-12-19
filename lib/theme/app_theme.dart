@@ -66,11 +66,15 @@ ThemeData buildAppTheme() {
       style: FilledButton.styleFrom(
         backgroundColor: AppColors.emerald,
         foregroundColor: Colors.white,
-        minimumSize: const Size.fromHeight(56),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+        minimumSize: const Size.fromHeight(48),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        textStyle: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700),
       ),
     ),
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
+      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+    }),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Colors.white,
       elevation: 0,
@@ -142,51 +146,18 @@ class ScreenHeader extends StatelessWidget {
   }
 }
 
-/// Website palette (landing), softened: gentle pastel cream base with very
-/// soft yellow / lime / lavender hints behind frosted glass cards, so the
-/// background stays calm and never strains the eyes.
+/// Uniform soft cream background across the whole screen — calm and
+/// clean, no purple gradient patch, no heavy blobs. Glass cards sit
+/// on top with a faint warm tint only.
 class GlassBackground extends StatelessWidget {
   const GlassBackground({super.key, required this.child, this.purpleTop = true});
   final Widget child;
-
-  /// From the splash screens on: a light purple tint starts at the
-  /// top-left corner and melts into the cream, taking the edge off the
-  /// yellow-green. The purple at the bottom then feels intentional
-  /// instead of one heavy patch. Never a full purple screen.
   final bool purpleTop;
   @override
   Widget build(BuildContext context) {
     return Stack(children: [
-      Positioned.fill(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: purpleTop
-                  ? const [
-                      Color(0xFFECE3FA), // light purple tint, top-left corner
-                      Color(0xFFFAF3E4), // melts into warm cream
-                      AppColors.cream,
-                      Color(0xFFF4F0FC), // faint lavender at the bottom
-                    ]
-                  : const [
-                      Color(0xFFFCF3DC), // whisper of pastel yellow
-                      Color(0xFFF3F8E8), // whisper of lime
-                      AppColors.cream,
-                      Color(0xFFF2EEFB), // whisper of lavender
-                    ],
-              stops: const [0, .32, .62, 1],
-            ),
-          ),
-        ),
-      ),
-      if (purpleTop)
-        const Positioned(top: -120, left: -60, child: _Blob(300, Color(0xFFDCCFF5), 0.55)),
-      const Positioned(top: -90, right: -70, child: _Blob(240, Color(0xFFFBE9A7), 0.28)),
-      const Positioned(top: 220, left: -120, child: _Blob(220, Color(0xFFDCEFC0), 0.3)),
-      Positioned(bottom: -80, right: -60, child: _Blob(250, const Color(0xFFE4DCF7), purpleTop ? 0.32 : 0.5)),
-      const Positioned(bottom: 220, left: -90, child: _Blob(170, Color(0xFFF7DCE8), 0.35)),
+      const Positioned.fill(child: ColoredBox(color: Color(0xFFFAF6EE))),
+      const Positioned(top: -140, right: -100, child: _Blob(280, Color(0xFFF3EAD2), 0.35)),
       child,
     ]);
   }
