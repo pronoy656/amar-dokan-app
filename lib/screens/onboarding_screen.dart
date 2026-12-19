@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
-/// Splash/onboarding exactly as the reference design: same avatar
-/// artwork (uploaded to assets/splash), same text, same colours.
+/// Splash/onboarding: reference avatar artwork and text unchanged,
+/// dressed in the owner-home design language (deepened lavender/
+/// cream/lime background, emeraldDark headings, deep emerald pill).
 /// 1) Shop — Manage · Track · Grow
 /// 2) Your Shop — Now in Your Hand
 /// 3) Smarter Shop — Better Business
@@ -57,65 +59,101 @@ class _State extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7EFE3),
-      body: SafeArea(
-        child: Column(children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(0, 8, 18, 0),
-              child: TextButton(
-                onPressed: widget.onDone,
-                child: const Text('এড়িয়ে যান',
-                    style: TextStyle(
-                        color: Color(0xFF6C3CE9),
-                        fontWeight: FontWeight.w700)),
-              ),
-            ),
-          ),
-          Expanded(
-            child: PageView(
-              controller: _c,
-              onPageChanged: (i) => setState(() => _page = i),
-              children: [for (final p in _pages) _SplashPage(p)],
-            ),
-          ),
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            for (var i = 0; i < 3; i++)
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: i == _page
-                      ? const Color(0xFF6C3CE9)
-                      : const Color(0xFFD8D2C4),
+      body: GlassBackground(
+        child: SafeArea(
+          child: Column(children: [
+            Align(
+              alignment: Alignment.centerRight,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(0, 8, 14, 0),
+                child: TextButton(
+                  onPressed: widget.onDone,
+                  child: const Text('এড়িয়ে যান',
+                      style: TextStyle(
+                          color: AppColors.emerald,
+                          fontWeight: FontWeight.w700)),
                 ),
               ),
+            ),
+            Expanded(
+              child: PageView(
+                controller: _c,
+                onPageChanged: (i) => setState(() => _page = i),
+                children: [for (final p in _pages) _SplashPage(p)],
+              ),
+            ),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              for (var i = 0; i < 3; i++)
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeOutCubic,
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  width: i == _page ? 26 : 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(999),
+                    color: i == _page
+                        ? AppColors.emerald
+                        : Colors.white.withValues(alpha: 0.75),
+                    border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.9)),
+                  ),
+                ),
+            ]),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
+              child: _PillButton(
+                label: _page == 2 ? 'শুরু করুন' : 'পরবর্তী',
+                onTap: _next,
+              ),
+            ),
           ]),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(22, 18, 22, 22),
-            child: SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: FilledButton(
-                onPressed: _next,
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF6C3CE9),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(999)),
-                ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text(_page == 2 ? 'শুরু করুন' : 'পরবর্তী'),
-                  const SizedBox(width: 8),
-                  const Icon(Icons.arrow_forward_rounded, size: 20),
-                ]),
-              ),
-            ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Deep emerald gradient pill, same as the owner-home nav pill.
+class _PillButton extends StatelessWidget {
+  const _PillButton({required this.label, required this.onTap});
+  final String label;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 56,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF0E7A5F), AppColors.emerald, AppColors.emeraldDark],
+        ),
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.emerald.withValues(alpha: 0.38),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
           ),
-        ]),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(999),
+          onTap: onTap,
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text(label,
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700)),
+            const SizedBox(width: 8),
+            const Icon(Icons.arrow_forward_rounded,
+                size: 20, color: Colors.white),
+          ]),
+        ),
       ),
     );
   }
@@ -127,7 +165,7 @@ class _SplashPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(children: [
         const SizedBox(height: 8),
         Text(p.title,
@@ -135,7 +173,7 @@ class _SplashPage extends StatelessWidget {
             style: const TextStyle(
                 fontSize: 42,
                 fontWeight: FontWeight.w900,
-                color: Color(0xFF111111),
+                color: AppColors.emeraldDark,
                 letterSpacing: -0.5)),
         const SizedBox(height: 4),
         Text(p.subtitle,
@@ -143,7 +181,7 @@ class _SplashPage extends StatelessWidget {
             style: const TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF222222))),
+                color: AppColors.muted)),
         Expanded(
           child: Image.asset(p.image, fit: BoxFit.contain),
         ),
@@ -153,12 +191,12 @@ class _SplashPage extends StatelessWidget {
                 fontSize: 26,
                 height: 1.35,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF111111))),
+                color: AppColors.emeraldDark)),
         const SizedBox(height: 10),
         Text(p.body,
             textAlign: TextAlign.center,
             style: const TextStyle(
-                fontSize: 15.5, height: 1.5, color: Color(0xFF444444))),
+                fontSize: 15.5, height: 1.5, color: AppColors.muted)),
         const SizedBox(height: 18),
       ]),
     );

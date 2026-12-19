@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_theme.dart';
 
 /// Welcome shown before splash: ONLY "Welcome to আমার দোকান",
 /// written fast in a bent cursive handwriting style, as if someone
@@ -49,24 +50,16 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     return GestureDetector(
       onTap: _finish,
       child: Scaffold(
-        body: Stack(children: [
-          const Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xFFF1E9FC), Color(0xFFFBF4E4), Color(0xFFF3F8E2)],
-                  stops: [0.0, 0.55, 1.0],
-                ),
-              ),
-            ),
-          ),
-          SafeArea(
+        // Same deepened lavender/cream/lime background as the owner
+        // home, so welcome -> splash -> home feels like one app.
+        body: GlassBackground(
+          child: SafeArea(
             child: AnimatedBuilder(
               animation: _c,
               builder: (context, _) => Center(
-                child: Column(
+                child: Transform.rotate(
+                  angle: -0.03,
+                  child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     _WritingLine(
@@ -89,17 +82,18 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                         style: GoogleFonts.balooDa2(
                           fontSize: 54,
                           fontWeight: FontWeight.w800,
-                          color: const Color(0xFF0B6350),
+                          color: AppColors.emerald,
                           height: 1.15,
                         ),
                       ),
                     ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ]),
+        ),
       ),
     );
   }
