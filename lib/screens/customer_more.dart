@@ -13,7 +13,7 @@ class CustomerHistoryScreen extends StatelessWidget {
     final totalPaid = records.fold<double>(0, (s, r) => s + r.amount);
     return ListView(padding: const EdgeInsets.fromLTRB(20, 20, 20, 110), children: [
       const ScreenHeader(
-          title: 'পরিশোধের ইতিহাস', subtitle: 'আপনার সব পরিশোধ ও ইনভয়েস'),
+          title: 'লেনদেন', subtitle: 'আপনার সব পরিশোধ ও ইনভয়েস'),
       const SizedBox(height: 18),
       GlassCard(
         child: Row(children: [

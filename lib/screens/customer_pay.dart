@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/mock_roles_data.dart';
 import '../theme/app_theme.dart';
-import '../widgets/store_illustration.dart';
+import '../widgets/customer_nav_bar.dart';
 
 /// Customer due detail + pay flow:
 /// due details -> choose bKash/Nagad/Rocket/card -> number & confirm
@@ -12,9 +12,11 @@ class DueDetailScreen extends StatelessWidget {
     required this.shop,
     required this.variant,
     required this.onPaid,
+    required this.onNavTab,
   });
   final ShopDue shop;
   final int variant;
+  final ValueChanged<int> onNavTab;
 
   /// Called with the generated payment record after a successful pay.
   final ValueChanged<PaymentRecord> onPaid;
@@ -22,14 +24,26 @@ class DueDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: CustomerNavBar(index: 1, onTap: onNavTab),
       body: GlassBackground(
         child: SafeArea(
           child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
               children: [
                 CustomerTopBar(title: shop.shop),
                 const SizedBox(height: 18),
-                StoreIllustration(variant: variant, height: 120),
+                Row(children: [
+                  Container(
+                    width: 56, height: 56,
+                    decoration: const BoxDecoration(color: Color(0xFFD9EAD3), shape: BoxShape.circle),
+                    child: const Icon(Icons.storefront_rounded, size: 28, color: AppColors.emeraldDark),
+                  ),
+                  const SizedBox(width: 13),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(shop.shop, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                    Text(shop.stall, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+                  ])),
+                ]),
                 const SizedBox(height: 16),
                 GlassCard(
                   child: Column(
@@ -83,7 +97,7 @@ class DueDetailScreen extends StatelessWidget {
                       ? null
                       : () => Navigator.of(context).push(MaterialPageRoute(
                             builder: (_) =>
-                                PayMethodScreen(shop: shop, onPaid: onPaid),
+                                PayMethodScreen(shop: shop, onPaid: onPaid, onNavTab: onNavTab),
                           )),
                   child: Text(shop.due <= 0
                       ? 'কোনো বাকি নেই'
@@ -125,17 +139,19 @@ const _methods = <(String, String, Color, IconData)>[
 ];
 
 class PayMethodScreen extends StatelessWidget {
-  const PayMethodScreen({super.key, required this.shop, required this.onPaid});
+  const PayMethodScreen({super.key, required this.shop, required this.onPaid, required this.onNavTab});
   final ShopDue shop;
   final ValueChanged<PaymentRecord> onPaid;
+  final ValueChanged<int> onNavTab;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: CustomerNavBar(index: 1, onTap: onNavTab),
       body: GlassBackground(
         child: SafeArea(
           child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
               children: [
                 const CustomerTopBar(title: 'পরিশোধ করুন'),
                 const SizedBox(height: 20),
@@ -171,7 +187,7 @@ class PayMethodScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(26),
                     onTap: () => Navigator.of(context).push(MaterialPageRoute(
                       builder: (_) => PayConfirmScreen(
-                          shop: shop, method: name, color: color, onPaid: onPaid),
+                          shop: shop, method: name, color: color, onPaid: onPaid, onNavTab: onNavTab),
                     )),
                     child: GlassCard(
                       padding: const EdgeInsets.symmetric(
@@ -225,9 +241,11 @@ class PayConfirmScreen extends StatefulWidget {
     required this.method,
     required this.color,
     required this.onPaid,
+    required this.onNavTab,
   });
   final ShopDue shop;
   final String method;
+  final ValueChanged<int> onNavTab;
   final Color color;
   final ValueChanged<PaymentRecord> onPaid;
   @override
@@ -267,7 +285,7 @@ class _State extends State<PayConfirmScreen> {
     );
     widget.onPaid(record);
     Navigator.of(context).pushReplacement(MaterialPageRoute(
-      builder: (_) => PaySuccessScreen(record: record, shop: widget.shop),
+      builder: (_) => PaySuccessScreen(record: record, shop: widget.shop, onNavTab: widget.onNavTab),
     ));
   }
 
@@ -275,10 +293,11 @@ class _State extends State<PayConfirmScreen> {
   Widget build(BuildContext context) {
     final isCard = widget.method == 'ব্যাংক কার্ড';
     return Scaffold(
+      bottomNavigationBar: CustomerNavBar(index: 1, onTap: widget.onNavTab),
       body: GlassBackground(
         child: SafeArea(
           child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
               children: [
                 CustomerTopBar(title: '${widget.method}-এ পরিশোধ'),
                 const SizedBox(height: 24),
@@ -352,13 +371,15 @@ class _State extends State<PayConfirmScreen> {
 }
 
 class PaySuccessScreen extends StatelessWidget {
-  const PaySuccessScreen({super.key, required this.record, required this.shop});
+  const PaySuccessScreen({super.key, required this.record, required this.shop, required this.onNavTab});
   final PaymentRecord record;
   final ShopDue shop;
+  final ValueChanged<int> onNavTab;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: CustomerNavBar(index: 1, onTap: onNavTab),
       body: GlassBackground(
         child: SafeArea(
           child: ListView(
@@ -434,7 +455,7 @@ class PaySuccessScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 const Center(
-                  child: Text('এই ইনভয়েস ইতিহাস ট্যাবে সংরক্ষিত থাকবে।',
+                  child: Text('এই ইনভয়েস লেনদেন ট্যাবে সংরক্ষিত থাকবে।',
                       style:
                           TextStyle(fontSize: 13.5, color: AppColors.muted)),
                 ),
