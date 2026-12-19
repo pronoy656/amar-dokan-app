@@ -209,7 +209,7 @@ class ReportsScreen extends StatelessWidget {
                               begin: Alignment.bottomCenter,
                               end: Alignment.topCenter,
                               colors: mockWeeklySales[i] == maxSales
-                                  ? [AppColors.emerald, AppColors.purpleLight]
+                                  ? [AppColors.emerald, AppColors.limeBarStrong]
                                   : [const Color(0xFFD8F0BC), const Color(0xFFB9E28E)],
                             ),
                             borderRadius: BorderRadius.circular(10),
@@ -232,7 +232,7 @@ class ReportsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 22),
         const SectionTitle(
-            title: 'সবচেয়ে বেশি বিক্রি হওয়া পণ্য', accent: Color(0xFF6C3CE9)),
+            title: 'সবচেয়ে বেশি বিক্রি হওয়া পণ্য', accent: Color(0xFF0B6350)),
         const SizedBox(height: 12),
         GlassCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

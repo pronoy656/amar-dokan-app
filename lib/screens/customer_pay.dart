@@ -464,7 +464,7 @@ class PaySuccessScreen extends StatelessWidget {
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: [
-                            AppColors.purpleLight,
+                            AppColors.limeBarStrong,
                             AppColors.emerald,
                             AppColors.emeraldDark
                           ]),

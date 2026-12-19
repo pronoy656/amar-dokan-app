@@ -10,7 +10,7 @@ class StoreIllustration extends StatelessWidget {
   final double height;
 
   static const _palettes = [
-    (AppColors.purple, AppColors.yellow, Color(0xFFECFCCB)),
+    (AppColors.emerald, AppColors.yellow, Color(0xFFECFCCB)),
     (Color(0xFF7C5CBF), Color(0xFFF6D34A), Color(0xFFEDE9FE)),
     (Color(0xFFB7791F), Color(0xFFA5D977), Color(0xFFFFF3C4)),
   ];

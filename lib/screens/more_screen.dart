@@ -133,7 +133,7 @@ class MoreScreen extends StatelessWidget {
         ),
         const SizedBox(height: 22),
         const SectionTitle(
-            title: 'ডেমো: role বদলে UI দেখুন', accent: Color(0xFF6C3CE9)),
+            title: 'ডেমো: role বদলে UI দেখুন', accent: Color(0xFF0B6350)),
         const SizedBox(height: 8),
         const Text(
             'আসল app-এ login-এর পর role নিজে থেকেই ঠিক হবে। এখানে শুধু preview-এর জন্য বদলানো যাচ্ছে।',

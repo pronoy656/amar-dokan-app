@@ -216,7 +216,7 @@ class SettingsScreen extends StatelessWidget {
           ]),
         ),
         const SizedBox(height: 22),
-        const SectionTitle(title: 'সতর্কতা ও রিপোর্ট', accent: Color(0xFF6C3CE9)),
+        const SectionTitle(title: 'সতর্কতা ও রিপোর্ট', accent: Color(0xFF0B6350)),
         const SizedBox(height: 12),
         GlassCard(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),

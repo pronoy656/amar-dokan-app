@@ -127,7 +127,7 @@ class _PosScreenState extends State<PosScreen> {
         const SizedBox(height: 18),
         SectionTitle(
           title: 'কার্ট',
-          accent: const Color(0xFF6C3CE9),
+          accent: const Color(0xFF0B6350),
           trailing: Text('${bn(_itemCount)}টি পণ্য',
               style: numStyle(
                   size: 13, color: AppColors.muted, weight: FontWeight.w700)),
