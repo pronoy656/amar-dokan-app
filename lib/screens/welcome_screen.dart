@@ -4,8 +4,10 @@ import 'package:google_fonts/google_fonts.dart';
 import '../theme/app_theme.dart';
 
 /// Welcome shown before splash: ONLY "Welcome to আমার দোকান",
-/// written fast in a bent cursive handwriting style, as if someone
-/// is writing it. No logo, no pencil, no underline, no tagline.
+/// written letter by letter in a bent cursive handwriting style,
+/// as if someone is writing it: W, then e, then l... then the
+/// Bengali word cluster by cluster. No logo, no pencil, no
+/// underline, no tagline.
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key, required this.onDone});
   final VoidCallback onDone;
@@ -20,13 +22,19 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   bool _leaving = false;
   static const _purple = Color(0xFF7C4DBE);
 
+  // Bengali written cluster by cluster so conjuncts never break.
+  static const _welcomeLetters = [
+    'W', 'e', 'l', 'c', 'o', 'm', 'e', ' ', 't', 'o'
+  ];
+  static const _shopClusters = ['আ', 'মা', 'র', ' ', 'দো', 'কা', 'ন'];
+
   @override
   void initState() {
     super.initState();
     _c = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 1900))
+        vsync: this, duration: const Duration(milliseconds: 2600))
       ..forward();
-    _timer = Timer(const Duration(milliseconds: 2400), _finish);
+    _timer = Timer(const Duration(milliseconds: 3200), _finish);
   }
 
   void _finish() {
@@ -42,8 +50,51 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     super.dispose();
   }
 
-  double _seg(double a, double b) =>
-      Curves.easeInOut.transform(((_c.value - a) / (b - a)).clamp(0.0, 1.0));
+  /// Progress (0..1) of letter [i] of [count] inside the
+  /// [start]..[end] slice of the whole animation. Each letter
+  /// takes a short slice and overlaps the next one slightly,
+  /// like a pen moving without lifting.
+  double _letterProgress(int i, int count, double start, double end) {
+    final span = (end - start) / count;
+    final from = start + span * i;
+    final to = from + span * 1.6;
+    return Curves.easeOut
+        .transform(((_c.value - from) / (to - from)).clamp(0.0, 1.0));
+  }
+
+  Widget _writingLine({
+    required List<String> letters,
+    required double start,
+    required double end,
+    required TextStyle style,
+  }) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        for (var i = 0; i < letters.length; i++)
+          Builder(builder: (context) {
+            final p = _letterProgress(i, letters.length, start, end);
+            // The letter lands like ink: fades in, settles down
+            // from a slight rise, and straightens a touch.
+            return Opacity(
+              opacity: p,
+              child: Transform.translate(
+                offset: Offset(0, 7 * (1 - p)),
+                child: Transform.rotate(
+                  angle: -0.10 * (1 - p),
+                  child: Transform.scale(
+                    scale: 0.82 + 0.18 * p,
+                    child: Text(letters[i], style: style),
+                  ),
+                ),
+              ),
+            );
+          }),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -60,66 +111,41 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                 child: Transform.rotate(
                   angle: -0.03,
                   child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _WritingLine(
-                      text: 'Welcome to',
-                      progress: _seg(0.02, 0.42),
-                      style: GoogleFonts.caveat(
-                        fontSize: 58,
-                        fontWeight: FontWeight.w700,
-                        color: _purple,
-                        height: 1.0,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    // Bengali in a rounded, slightly slanted hand style
-                    Transform(
-                      transform: Matrix4.skewX(-0.08),
-                      child: _WritingLine(
-                        text: 'আমার দোকান',
-                        progress: _seg(0.44, 0.92),
-                        style: GoogleFonts.balooDa2(
-                          fontSize: 54,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.emerald,
-                          height: 1.15,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _writingLine(
+                        letters: _welcomeLetters,
+                        start: 0.02,
+                        end: 0.46,
+                        style: GoogleFonts.caveat(
+                          fontSize: 58,
+                          fontWeight: FontWeight.w700,
+                          color: _purple,
+                          height: 1.0,
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 10),
+                      // Bengali in a rounded, slightly slanted hand style
+                      Transform(
+                        transform: Matrix4.skewX(-0.08),
+                        child: _writingLine(
+                          letters: _shopClusters,
+                          start: 0.48,
+                          end: 0.94,
+                          style: GoogleFonts.balooDa2(
+                            fontSize: 54,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.emerald,
+                            height: 1.15,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Reveals text left-to-right like handwriting, with a soft ink edge.
-class _WritingLine extends StatelessWidget {
-  const _WritingLine({required this.text, required this.progress, required this.style});
-  final String text;
-  final double progress;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    return SizedBox(
-      width: painter.width,
-      height: painter.height,
-      child: ClipRect(
-        child: Align(
-          alignment: Alignment.centerLeft,
-          widthFactor: progress.clamp(0.001, 1.0),
-          child: Text(text, style: style, softWrap: false),
         ),
       ),
     );
