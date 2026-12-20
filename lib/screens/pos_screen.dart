@@ -28,22 +28,37 @@ class _PosScreenState extends State<PosScreen> {
       AppColors.lavender,
       AppColors.pinkSoft,
     ];
+    final screenW = MediaQuery.sizeOf(context).width;
+    final sidePad = screenW < 360 ? 16.0 : 20.0;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 110),
+      padding: EdgeInsets.fromLTRB(sidePad, 24, sidePad, 110),
       children: [
         const ScreenHeader(
             title: 'বিক্রি', subtitle: 'পণ্যে ছোঁয়া দিলেই কার্টে যোগ হবে'),
         const SizedBox(height: 18),
         const SectionTitle(title: 'পণ্য বেছে নিন'),
         const SizedBox(height: 12),
-        GridView.builder(
+        LayoutBuilder(
+          builder: (context, constraints) {
+            // Responsive: column count and card height follow the real
+            // available width and the user's text size, so cards never
+            // overflow on narrow phones or with larger fonts.
+            final textScale =
+                MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.35);
+            final columns = constraints.maxWidth >= 560
+                ? 3
+                : constraints.maxWidth < 300
+                    ? 1
+                    : 2;
+            final cardHeight = 136.0 * textScale;
+            return GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
-            childAspectRatio: 1.22,
+            mainAxisExtent: cardHeight,
           ),
           itemCount: mockProducts.length,
           itemBuilder: (context, i) {
@@ -73,7 +88,7 @@ class _PosScreenState extends State<PosScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(p.name,
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                               fontSize: 15.5, fontWeight: FontWeight.w800)),
@@ -93,7 +108,7 @@ class _PosScreenState extends State<PosScreen> {
                           if (qty > 0)
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 11, vertical: 5),
+                                  horizontal: 9, vertical: 5),
                               decoration: BoxDecoration(
                                 color: AppColors.emerald,
                                 borderRadius: BorderRadius.circular(999),
@@ -123,6 +138,8 @@ class _PosScreenState extends State<PosScreen> {
               ),
             );
           },
+            );
+          },
         ),
         const SizedBox(height: 18),
         SectionTitle(
@@ -150,9 +167,14 @@ class _PosScreenState extends State<PosScreen> {
                       children: [
                         Expanded(
                             child: Text('${p.name} × ${bn(_cart[p.id]!)}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: numStyle(
                                     size: 14.5, weight: FontWeight.w700))),
+                        const SizedBox(width: 10),
                         Text(taka(p.price * _cart[p.id]!),
+                            maxLines: 1,
+                            softWrap: false,
                             style: numStyle(size: 15)),
                       ],
                     ),
@@ -164,8 +186,17 @@ class _PosScreenState extends State<PosScreen> {
                       child: Text('মোট',
                           style: TextStyle(
                               fontSize: 16, fontWeight: FontWeight.w800))),
-                  Text(taka(_total),
-                      style: numStyle(size: 21, color: AppColors.emeraldDark)),
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(taka(_total),
+                          maxLines: 1,
+                          softWrap: false,
+                          style: numStyle(
+                              size: 21, color: AppColors.emeraldDark)),
+                    ),
+                  ),
                 ],
               ),
             ],

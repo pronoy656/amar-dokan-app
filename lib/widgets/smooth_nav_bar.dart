@@ -65,15 +65,18 @@ class _SmoothNavBarState extends State<SmoothNavBar> {
                         AnimatedPositioned(
                           duration: const Duration(milliseconds: 320),
                           curve: const Cubic(0.22, 1.18, 0.36, 1), // gentle spring overshoot
-                          left: tabW * index + 6,
-                          top: 8,
+                          left: tabW * index + 4,
+                          top: 10,
                           child: AnimatedScale(
                             scale: _pressed == index ? 0.94 : 1,
                             duration: const Duration(milliseconds: 140),
                             curve: Curves.easeOut,
                             child: Container(
-                            width: tabW - 12,
-                            height: 54,
+                            // Flattened (chapta) rounded pill: wider and
+                            // shorter than before so it never reads as a
+                            // square box, but not fully round either.
+                            width: tabW - 8,
+                            height: 50,
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
                                 begin: Alignment.topLeft,
@@ -84,7 +87,7 @@ class _SmoothNavBarState extends State<SmoothNavBar> {
                                   AppColors.purpleDark,
                                 ],
                               ),
-                              borderRadius: BorderRadius.circular(18),
+                              borderRadius: BorderRadius.circular(17),
                               border: Border.all(
                                 color: AppColors.purpleDark.withValues(
                                   alpha: 0.55,
