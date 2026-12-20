@@ -26,8 +26,8 @@ jobs:
           cp -r /tmp/lib-backup lib
           cp /tmp/pubspec-backup.yaml pubspec.yaml
       - run: flutter pub get
-      - run: flutter build apk --debug
+      - run: flutter build apk --release --target-platform android-arm64
       - uses: actions/upload-artifact@v4
         with:
           name: amar-dokan-app-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          path: build/app/outputs/flutter-apk/app-release.apk
