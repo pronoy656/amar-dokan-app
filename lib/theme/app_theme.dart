@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -137,7 +136,8 @@ TextStyle numStyle({double size = 16, Color color = AppColors.ink, FontWeight we
     fontSize: size,
     fontWeight: weight,
     color: color,
-    letterSpacing: 0.2,
+    letterSpacing: 0,
+    height: 1.25,
     fontFeatures: const [FontFeature.tabularFigures()],
   );
 }
@@ -219,12 +219,14 @@ class GlassBackground extends StatelessWidget {
     ]);
   }
 
+  // Soft radial fade instead of a blurred layer: same look,
+  // far cheaper to paint on every frame.
   Widget _blob(Color color, double size) => IgnorePointer(
-        child: ImageFiltered(
-          imageFilter: ImageFilter.blur(sigmaX: 45, sigmaY: 45),
-          child: Container(
+        child: Container(
           width: size, height: size,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: RadialGradient(colors: [color, color.withValues(alpha: 0)]),
           ),
         ),
       );
@@ -239,14 +241,10 @@ class GlassCard extends StatelessWidget {
   final Color? tint;
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
+    return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: (tint ?? Colors.white).withValues(alpha: tint == null ? 0.58 : 0.72),
+        color: (tint ?? Colors.white).withValues(alpha: tint == null ? 0.80 : 0.86),
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: Colors.white.withValues(alpha: 0.85), width: 1.2),
         boxShadow: [
@@ -254,8 +252,6 @@ class GlassCard extends StatelessWidget {
         ],
       ),
       child: child,
-        ),
-      ),
     );
   }
 }

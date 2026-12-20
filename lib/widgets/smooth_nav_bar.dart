@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -41,15 +39,11 @@ class _SmoothNavBarState extends State<SmoothNavBar> {
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(999),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-            child: Container(
+        child: Container(
               height: 70,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.66),
-                borderRadius: BorderRadius.circular(999),
+                color: Colors.white.withValues(alpha: 0.94),
+                borderRadius: BorderRadius.circular(28),
                 border: Border.all(
                   color: Colors.white.withValues(alpha: 0.95),
                   width: 1.2,
@@ -69,7 +63,7 @@ class _SmoothNavBarState extends State<SmoothNavBar> {
                     children: [
                       if (index >= 0)
                         AnimatedPositioned(
-                          duration: const Duration(milliseconds: 480),
+                          duration: const Duration(milliseconds: 320),
                           curve: const Cubic(0.22, 1.18, 0.36, 1), // gentle spring overshoot
                           left: tabW * index + 6,
                           top: 8,
@@ -90,7 +84,7 @@ class _SmoothNavBarState extends State<SmoothNavBar> {
                                   AppColors.purpleDark,
                                 ],
                               ),
-                              borderRadius: BorderRadius.circular(999),
+                              borderRadius: BorderRadius.circular(18),
                               border: Border.all(
                                 color: AppColors.purpleDark.withValues(
                                   alpha: 0.55,
@@ -119,8 +113,6 @@ class _SmoothNavBarState extends State<SmoothNavBar> {
                   );
                 },
               ),
-            ),
-          ),
         ),
       ),
     );
@@ -141,7 +133,7 @@ class _SmoothNavBarState extends State<SmoothNavBar> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           SizedBox(
-            height: 40,
+            height: 32,
             child: AnimatedSlide(
               offset: active ? const Offset(0, -0.06) : Offset.zero,
               duration: const Duration(milliseconds: 360),
@@ -207,29 +199,33 @@ class _SmoothTabStackState extends State<SmoothTabStack> {
   @override
   Widget build(BuildContext context) {
     final dir = widget.index >= _prev ? 1.0 : -1.0;
+    // Only the active page is painted; the rest stay alive offstage
+    // (cart/scroll kept) so a tab change never paints five blurred
+    // pages at once. The incoming page fades/slides in once.
     return Stack(
       children: [
         for (var i = 0; i < widget.children.length; i++)
           Positioned.fill(
-            child: IgnorePointer(
-              ignoring: i != widget.index,
-              child: AnimatedOpacity(
-                opacity: i == widget.index ? 1 : 0,
-                duration: const Duration(milliseconds: 340),
-                curve: Curves.easeOut,
-                child: AnimatedSlide(
-                  offset: i == widget.index
-                      ? Offset.zero
-                      : Offset(0.055 * dir, 0),
-                  duration: const Duration(milliseconds: 440),
-                  curve: const Cubic(0.22, 1, 0.36, 1),
-                  child: AnimatedScale(
-                    scale: i == widget.index ? 1 : 0.985,
-                    duration: const Duration(milliseconds: 440),
-                    curve: const Cubic(0.22, 1, 0.36, 1),
-                    child: RepaintBoundary(child: widget.children[i]),
-                  ),
-                ),
+            child: Offstage(
+              offstage: i != widget.index,
+              child: TickerMode(
+                enabled: i == widget.index,
+                child: i == widget.index
+                    ? TweenAnimationBuilder<double>(
+                        key: ValueKey(widget.index),
+                        tween: Tween(begin: 0, end: 1),
+                        duration: const Duration(milliseconds: 260),
+                        curve: Curves.easeOutCubic,
+                        builder: (context, v, child) => Opacity(
+                          opacity: v,
+                          child: Transform.translate(
+                            offset: Offset(18 * dir * (1 - v), 0),
+                            child: child,
+                          ),
+                        ),
+                        child: RepaintBoundary(child: widget.children[i]),
+                      )
+                    : RepaintBoundary(child: widget.children[i]),
               ),
             ),
           ),

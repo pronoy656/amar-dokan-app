@@ -24,6 +24,7 @@ class DueDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       bottomNavigationBar: CustomerNavBar(index: 1, onTap: onNavTab),
       body: GlassBackground(
         child: SafeArea(
@@ -179,6 +180,7 @@ class PayMethodScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       bottomNavigationBar: CustomerNavBar(index: 1, onTap: onNavTab),
       body: GlassBackground(
         child: SafeArea(
@@ -334,6 +336,7 @@ class _State extends State<PayConfirmScreen> {
   Widget build(BuildContext context) {
     final isCard = widget.method == 'ব্যাংক কার্ড';
     return Scaffold(
+      extendBody: true,
       bottomNavigationBar: CustomerNavBar(index: 1, onTap: widget.onNavTab),
       body: GlassBackground(
         child: SafeArea(
@@ -448,6 +451,7 @@ class PaySuccessScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       bottomNavigationBar: CustomerNavBar(index: 1, onTap: onNavTab),
       body: GlassBackground(
         child: SafeArea(

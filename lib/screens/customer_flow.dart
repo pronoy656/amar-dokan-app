@@ -3,6 +3,7 @@ import '../data/mock_roles_data.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_logo.dart';
 import '../widgets/customer_nav_bar.dart';
+import '../widgets/smooth_nav_bar.dart';
 import '../widgets/store_illustration.dart' show CustomerAvatar;
 import '../widgets/village_scene.dart';
 import 'customer_more.dart';
@@ -232,6 +233,7 @@ class _CustomerAppState extends State<_CustomerApp> {
   void _openNotifications() {
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => Scaffold(
+        extendBody: true,
         body: GlassBackground(
           child: SafeArea(
             child: Column(children: [
@@ -274,21 +276,7 @@ class _CustomerAppState extends State<_CustomerApp> {
       ),
     ];
     return Stack(children: [
-      AnimatedSwitcher(
-        duration: const Duration(milliseconds: 240),
-        switchInCurve: Curves.easeOutCubic,
-        switchOutCurve: Curves.easeInCubic,
-        transitionBuilder: (child, anim) => FadeTransition(
-          opacity: anim,
-          child: SlideTransition(
-            position: Tween<Offset>(
-                    begin: const Offset(0.03, 0), end: Offset.zero)
-                .animate(anim),
-            child: child,
-          ),
-        ),
-        child: KeyedSubtree(key: ValueKey(_tab), child: pages[_tab]),
-      ),
+      SmoothTabStack(index: _tab, children: pages),
       Positioned(
         left: 0,
         right: 0,

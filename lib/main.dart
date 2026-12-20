@@ -84,6 +84,7 @@ class _RootState extends State<_Root> {
             onExit: () => setState(() => _stage = _Stage.chooseRole));
       case _Stage.app:
         return Scaffold(
+          extendBody: true,
           body: GlassBackground(
             purpleTop: true,
             child: SafeArea(
