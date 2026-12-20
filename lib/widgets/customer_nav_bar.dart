@@ -3,7 +3,8 @@ import 'smooth_nav_bar.dart';
 
 /// Customer bottom navigation: হোম · দোকানসমূহ · লেনদেন · প্রোফাইল.
 /// Notifications live on the top bell only, not in the nav bar.
-/// Uses the same smooth sliding-pill bar as the owner side.
+/// Variant C: active icon in a purple circle, label below.
+/// (Owner / staff / admin use the slim-pill variant instead.)
 class CustomerNavBar extends StatelessWidget {
   const CustomerNavBar({super.key, required this.index, required this.onTap});
   final int index;
@@ -18,5 +19,10 @@ class CustomerNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      SmoothNavBar(items: items, index: index, onTap: onTap);
+      SmoothNavBar(
+        items: items,
+        index: index,
+        onTap: onTap,
+        style: SmoothNavStyle.circle,
+      );
 }

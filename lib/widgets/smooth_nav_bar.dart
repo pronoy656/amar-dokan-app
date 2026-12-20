@@ -10,19 +10,24 @@ class SmoothNavItem {
   final String label;
 }
 
-/// Frosted floating nav with a soft expanding deep purple pill.
-/// The wide pill (icon + label inside) glides between tabs
-/// (AnimatedPositioned); inactive tabs stay quiet and muted.
+/// Owner / staff / admin: slim pill, icon + label side by side.
+/// Customer: purple circle icon, label below.
+enum SmoothNavStyle { slimPill, circle }
+
+/// Floating white nav bar. The active tab animates between shapes;
+/// inactive tabs stay quiet, monochrome and muted.
 class SmoothNavBar extends StatefulWidget {
   const SmoothNavBar({
     super.key,
     required this.items,
     required this.index,
     required this.onTap,
+    this.style = SmoothNavStyle.slimPill,
   });
   final List<SmoothNavItem> items;
   final int index; // -1 = none active
   final ValueChanged<int> onTap;
+  final SmoothNavStyle style;
 
   @override
   State<SmoothNavBar> createState() => _SmoothNavBarState();
@@ -32,6 +37,7 @@ class _SmoothNavBarState extends State<SmoothNavBar> {
   int? _pressed;
   List<SmoothNavItem> get items => widget.items;
   int get index => widget.index;
+  bool get _circle => widget.style == SmoothNavStyle.circle;
 
   @override
   Widget build(BuildContext context) {
@@ -40,120 +46,179 @@ class _SmoothNavBarState extends State<SmoothNavBar> {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
         child: Container(
-              height: 70,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.94),
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.95),
-                  width: 1.2,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.emeraldDark.withValues(alpha: 0.16),
-                    blurRadius: 30,
-                    offset: const Offset(0, 12),
-                  ),
-                ],
+          height: _circle ? 78 : 64,
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.96),
+            borderRadius: BorderRadius.circular(_circle ? 28 : 32),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.95),
+              width: 1.2,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.purpleDark.withValues(alpha: 0.16),
+                blurRadius: 30,
+                offset: const Offset(0, 12),
               ),
-              child: LayoutBuilder(
-                builder: (context, c) {
-                  final tabW = c.maxWidth / items.length;
-                  return Stack(
-                    children: [
-                      if (index >= 0)
-                        AnimatedPositioned(
-                          duration: const Duration(milliseconds: 320),
-                          curve: const Cubic(0.22, 1.18, 0.36, 1), // gentle spring overshoot
-                          left: tabW * index + 4,
-                          top: 10,
-                          child: AnimatedScale(
-                            scale: _pressed == index ? 0.94 : 1,
-                            duration: const Duration(milliseconds: 140),
-                            curve: Curves.easeOut,
-                            child: Container(
-                            // Flattened (chapta) rounded pill: wider and
-                            // shorter than before so it never reads as a
-                            // square box, but not fully round either.
-                            width: tabW - 8,
-                            height: 50,
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  AppColors.purpleLight,
-                                  AppColors.purple,
-                                  AppColors.purpleDark,
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(17),
-                              border: Border.all(
-                                color: AppColors.purpleDark.withValues(
-                                  alpha: 0.55,
-                                ),
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.purple.withValues(
-                                    alpha: 0.38,
-                                  ),
-                                  blurRadius: 14,
-                                  offset: const Offset(0, 5),
-                                ),
-                              ],
-                            ),
-                            ),
-                          ),
-                        ),
-                      Row(
-                        children: [
-                          for (var i = 0; i < items.length; i++)
-                            Expanded(child: _tab(i)),
-                        ],
-                      ),
-                    ],
-                  );
-                },
-              ),
+            ],
+          ),
+          child: _circle ? _circleRow() : _slimPillRow(),
         ),
       ),
     );
   }
 
-  Widget _tab(int i) {
+  // Variant A: active tab expands into a slim purple pill holding
+  // icon + label side by side; the rest show icon only.
+  Widget _slimPillRow() {
+    return LayoutBuilder(
+      builder: (context, c) {
+        final n = items.length;
+        final activeW = index >= 0
+            ? (c.maxWidth * 0.36).clamp(104.0, 142.0)
+            : c.maxWidth / n;
+        final inactiveW =
+            index >= 0 ? (c.maxWidth - activeW) / (n - 1) : c.maxWidth / n;
+        return Row(
+          children: [
+            for (var i = 0; i < n; i++)
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 340),
+                curve: const Cubic(0.22, 1.1, 0.36, 1),
+                width: i == index ? activeW : inactiveW,
+                child: _slimTab(i),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _slimTab(int i) {
     final active = i == index;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: (_) => setState(() => _pressed = i),
       onTapCancel: () => setState(() => _pressed = null),
-      onTap: () {
-        setState(() => _pressed = null);
-        if (!active) HapticFeedback.selectionClick();
-        widget.onTap(i);
-      },
+      onTap: () => _tap(i),
+      child: AnimatedScale(
+        scale: _pressed == i ? 0.94 : 1,
+        duration: const Duration(milliseconds: 140),
+        curve: Curves.easeOut,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOutCubic,
+          height: 48,
+          decoration: BoxDecoration(
+            gradient: active
+                ? const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      AppColors.purpleLight,
+                      AppColors.purple,
+                      AppColors.purpleDark,
+                    ],
+                  )
+                : null,
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: active
+                ? [
+                    BoxShadow(
+                      color: AppColors.purple.withValues(alpha: 0.38),
+                      blurRadius: 14,
+                      offset: const Offset(0, 5),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                active ? items[i].activeIcon : items[i].icon,
+                size: 21,
+                color: active ? Colors.white : AppColors.muted,
+              ),
+              if (active) ...[
+                const SizedBox(width: 7),
+                Flexible(
+                  child: Text(
+                    items[i].label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Variant C: active icon sits in a purple circle, label below it.
+  Widget _circleRow() {
+    return Row(
+      children: [
+        for (var i = 0; i < items.length; i++)
+          Expanded(child: _circleTab(i)),
+      ],
+    );
+  }
+
+  Widget _circleTab(int i) {
+    final active = i == index;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (_) => setState(() => _pressed = i),
+      onTapCancel: () => setState(() => _pressed = null),
+      onTap: () => _tap(i),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          SizedBox(
-            height: 32,
-            child: AnimatedSlide(
-              offset: active ? const Offset(0, -0.06) : Offset.zero,
-              duration: const Duration(milliseconds: 360),
+          AnimatedScale(
+            scale: _pressed == i ? 0.9 : 1,
+            duration: const Duration(milliseconds: 140),
+            curve: Curves.easeOut,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
               curve: Curves.easeOutCubic,
-              child: AnimatedScale(
-              scale: active ? 1.14 : 1.0,
-              duration: const Duration(milliseconds: 380),
-              curve: Curves.easeOutBack,
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 220),
-                child: Icon(
-                  active ? items[i].activeIcon : items[i].icon,
-                  key: ValueKey(active),
-                  size: 21,
-                  color: active ? Colors.white : AppColors.muted,
-                ),
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: active
+                    ? const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          AppColors.purpleLight,
+                          AppColors.purple,
+                          AppColors.purpleDark,
+                        ],
+                      )
+                    : null,
+                boxShadow: active
+                    ? [
+                        BoxShadow(
+                          color: AppColors.purple.withValues(alpha: 0.38),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ]
+                    : null,
               ),
+              child: Icon(
+                active ? items[i].activeIcon : items[i].icon,
+                size: 21,
+                color: active ? Colors.white : AppColors.muted,
               ),
             ),
           ),
@@ -163,13 +228,19 @@ class _SmoothNavBarState extends State<SmoothNavBar> {
             style: TextStyle(
               fontSize: 11.5,
               fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-              color: active ? Colors.white : AppColors.muted,
+              color: active ? AppColors.purple : AppColors.muted,
             ),
-            child: Text(items[i].label),
+            child: Text(items[i].label, maxLines: 1),
           ),
         ],
       ),
     );
+  }
+
+  void _tap(int i) {
+    setState(() => _pressed = null);
+    if (i != index) HapticFeedback.selectionClick();
+    widget.onTap(i);
   }
 }
 
