@@ -43,7 +43,7 @@ class _PosScreenState extends State<PosScreen> {
             crossAxisCount: 2,
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
-            childAspectRatio: 1.41,
+            childAspectRatio: 1.22,
           ),
           itemCount: mockProducts.length,
           itemBuilder: (context, i) {
@@ -57,7 +57,7 @@ class _PosScreenState extends State<PosScreen> {
                 borderRadius: BorderRadius.circular(20),
                 onTap: () => setState(() => _cart[p.id] = qty + 1),
                 child: Padding(
-                  padding: const EdgeInsets.all(13),
+                  padding: const EdgeInsets.all(12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

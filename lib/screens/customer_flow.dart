@@ -143,12 +143,12 @@ class _OtpStep extends StatelessWidget {
         tint: AppColors.lavender,
         padding: const EdgeInsets.all(20),
         child: Column(children: [
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            for (final d in ['৪', '৮', '২', '', '', ''])
-              SizedBox(
-                width: 46,
+          Row(children: [
+            for (var i = 0; i < 6; i++) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(
                 child: TextFormField(
-                  initialValue: d,
+                  initialValue: const ['৪', '৮', '২', '', '', ''][i],
                   textAlign: TextAlign.center,
                   keyboardType: TextInputType.number,
                   maxLength: 1,
@@ -161,6 +161,7 @@ class _OtpStep extends StatelessWidget {
                   ),
                 ),
               ),
+            ],
           ]),
           const SizedBox(height: 22),
           FilledButton(
@@ -366,10 +367,7 @@ class _CustomerHome extends StatelessWidget {
                     decoration: const BoxDecoration(
                         color: AppColors.danger, shape: BoxShape.circle),
                     child: Text(bn(unread),
-                        style: const TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white)),
+                        style: numStyle(size: 9.5, color: Colors.white)),
                   ),
                 ),
             ]),

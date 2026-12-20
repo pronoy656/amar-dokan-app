@@ -56,7 +56,7 @@ class DashboardScreen extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('মোট বাকি', style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600)),
                 Text(taka(totalDue), style: numStyle(size: 26, color: AppColors.danger)),
-                Text('${bn(mockDues.length)} জন ক্রেতা', style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
+                Text('${bn(mockDues.length)} জন ক্রেতা', style: numStyle(size: 12.5, color: AppColors.muted, weight: FontWeight.w700)),
               ]),
             ),
           ),

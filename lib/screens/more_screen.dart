@@ -113,23 +113,24 @@ class MoreScreen extends StatelessWidget {
                   ],
                 ),
               ),
-            ListTile(
-              leading: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: AppColors.pinkSoft,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(Icons.logout_rounded,
-                    size: 20, color: AppColors.danger),
-              ),
-              title: const Text('লগআউট',
-                  style: TextStyle(
-                      color: AppColors.danger, fontWeight: FontWeight.w700)),
-              onTap: onLogout,
-            ),
           ]),
+        ),
+        const SizedBox(height: 20),
+        OutlinedButton.icon(
+          onPressed: onLogout,
+          icon: const Icon(Icons.logout_rounded, color: AppColors.danger),
+          label: const Text('লগ আউট করুন',
+              style: TextStyle(
+                  color: AppColors.danger,
+                  fontSize: 16.5,
+                  fontWeight: FontWeight.w800)),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(56),
+            backgroundColor: Colors.white.withValues(alpha: 0.6),
+            side: const BorderSide(color: Color(0xFFF3C2C2), width: 1.4),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          ),
         ),
         const SizedBox(height: 22),
         const SectionTitle(
