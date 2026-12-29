@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../data/mock_roles_data.dart';
+import '../data/mock/mock_roles_data.dart';
 import '../theme/app_theme.dart';
-import '../widgets/store_illustration.dart';
+import '../widgets/illustrations/store_illustration.dart';
 
 /// Owner-homepage header: muted subtitle over a big emerald-dark title.
 class _CustomerHeader extends StatelessWidget {

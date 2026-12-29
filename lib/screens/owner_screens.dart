@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../data/mock_data.dart';
-import '../data/mock_roles_data.dart';
+import '../data/mock/mock_data.dart';
+import '../data/mock/mock_roles_data.dart';
 import '../theme/app_theme.dart';
 
 /// Owner extra screens reached from আরও: expenses, reports, invoices.

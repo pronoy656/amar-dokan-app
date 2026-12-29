@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
-import '../widgets/app_logo.dart';
+import '../widgets/brand/app_logo.dart';
 
 /// After splash: who is opening the app? Two big clear cards, no confusion.
 /// Owner (দোকানদার) -> email + password login -> dashboard.

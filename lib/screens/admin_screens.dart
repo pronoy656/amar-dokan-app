@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../data/mock_roles_data.dart';
+import '../data/mock/mock_roles_data.dart';
 import '../theme/app_theme.dart';
 
 /// Platform admin (Pronoy): all shops, totals, Pro vs Free, payments.

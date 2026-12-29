@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../data/mock_data.dart';
+import '../data/mock/mock_data.dart';
 import '../theme/app_theme.dart';
-import '../widgets/shopkeeper_avatar.dart';
-import '../widgets/village_scene.dart' show dayGreeting, dayPartNow;
+import '../widgets/illustrations/shopkeeper_avatar.dart';
+import '../widgets/illustrations/village_scene.dart' show dayGreeting, dayPartNow;
 
 /// Dashboard: Variant B glass cards/chart in website colours.
 class DashboardScreen extends StatelessWidget {

@@ -9,7 +9,7 @@ import 'screens/dues_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/welcome_screen.dart';
-import 'widgets/smooth_nav_bar.dart';
+import 'widgets/navigation/smooth_nav_bar.dart';
 import 'screens/pos_screen.dart';
 import 'screens/products_screen.dart';
 import 'theme/app_theme.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
-import '../widgets/app_logo.dart';
+import '../widgets/brand/app_logo.dart';
 
 /// Owner (দোকানদার) login only: email + password -> dashboard.
 /// Customers choose ক্রেতা on the role screen and use email + OTP instead.
