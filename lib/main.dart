@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'models/roles.dart';
-import 'screens/admin_screens.dart';
-import 'screens/choose_role_screen.dart';
-import 'screens/customer_flow.dart';
-import 'screens/dashboard_screen.dart';
-import 'screens/more_screen.dart';
-import 'screens/dues_screen.dart';
-import 'screens/login_screen.dart';
+import 'features/admin/admin_screens.dart';
+import 'features/entry/choose_role_screen.dart';
+import 'features/customer/customer_flow.dart';
+import 'features/owner/dashboard_screen.dart';
+import 'features/owner/more_screen.dart';
+import 'features/owner/dues_screen.dart';
+import 'features/entry/login_screen.dart';
 import 'screens/onboarding_screen.dart';
-import 'screens/welcome_screen.dart';
+import 'features/entry/welcome_screen.dart';
 import 'widgets/navigation/smooth_nav_bar.dart';
-import 'screens/pos_screen.dart';
-import 'screens/products_screen.dart';
+import 'features/owner/pos_screen.dart';
+import 'features/owner/products_screen.dart';
 import 'theme/app_theme.dart';
 
 void main() => runApp(const AmarDokanApp());
