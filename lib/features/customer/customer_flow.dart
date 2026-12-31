@@ -205,7 +205,10 @@ class _CustomerAppState extends State<_CustomerApp> {
       final i = _dues.indexWhere((d) => d.shop == record.shop);
       if (i >= 0) {
         final d = _dues[i];
-        _dues[i] = ShopDue(d.shop, d.area, d.stall, 0, d.lastBuy, d.items);
+        // Partial payment: only the paid amount comes off the due.
+        final remaining = (d.due - record.amount).clamp(0, d.due).toDouble();
+        _dues[i] =
+            ShopDue(d.shop, d.area, d.stall, remaining, d.lastBuy, d.items);
       }
       _history.insert(0, record);
       _notifications.insert(

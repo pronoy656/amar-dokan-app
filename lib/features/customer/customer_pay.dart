@@ -313,7 +313,32 @@ class _State extends State<PayConfirmScreen> {
     super.dispose();
   }
 
+  /// The amount field is prefilled with Bangla digits, so accept both
+  /// Bangla and English digits (and ignore commas/spaces).
+  double? get _enteredAmount {
+    const bnDigits = '০১২৩৪৫৬৭৮৯';
+    final normalized = _amount.text
+        .replaceAllMapped(RegExp('[০-৯]'),
+            (m) => '${bnDigits.indexOf(m.group(0)!)}')
+        .replaceAll(RegExp(r'[,\s]'), '');
+    return double.tryParse(normalized);
+  }
+
+  bool get _amountValid {
+    final amount = _enteredAmount;
+    return amount != null && amount > 0 && amount <= widget.shop.due;
+  }
+
   Future<void> _pay() async {
+    final amount = _enteredAmount;
+    if (amount == null || amount <= 0 || amount > widget.shop.due) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+            content: Text(
+                'সঠিক পরিমাণ দিন — সর্বোচ্চ ${taka(widget.shop.due)}')),
+      );
+      return;
+    }
     setState(() => _paying = true);
     // Demo only: real payment goes through SSLCommerz later.
     await Future<void>.delayed(const Duration(milliseconds: 900));
@@ -321,7 +346,7 @@ class _State extends State<PayConfirmScreen> {
     final record = PaymentRecord(
       'PAY-${2082 + DateTime.now().second}',
       widget.shop.shop,
-      widget.shop.due,
+      amount,
       widget.method,
       'আজ',
       'পরিশোধিত',
@@ -409,6 +434,7 @@ class _State extends State<PayConfirmScreen> {
                         const SizedBox(height: 8),
                         TextFormField(
                           controller: _amount,
+                          onChanged: (_) => setState(() {}),
                           keyboardType: TextInputType.number,
                           style: numStyle(
                               size: 18, color: AppColors.emeraldDark),
@@ -430,8 +456,9 @@ class _State extends State<PayConfirmScreen> {
                                   height: 24,
                                   child: CircularProgressIndicator(
                                       strokeWidth: 2.6, color: Colors.white))
-                              : Text(
-                                  '${taka(widget.shop.due)} পরিশোধ নিশ্চিত করুন'),
+                              : Text(_amountValid
+                                  ? '${taka(_enteredAmount!)} পরিশোধ নিশ্চিত করুন'
+                                  : 'পরিশোধ নিশ্চিত করুন'),
                         ),
                       ]),
                 ),
