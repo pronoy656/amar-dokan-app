@@ -130,6 +130,13 @@ assets/splash/               # splash avatar artwork
 docs/cover.png               # README cover banner
 ```
 
+
+## 📌 Project Status (December 2026)
+
+- UI for owner, staff, platform admin and customer roles is complete with mock data
+- Release APKs are built through GitHub Actions; the app is **not** published on the Play Store yet
+- Next step: connect the mobile API to the live [Amar Dokan web backend](https://github.com/pronoy656/Amar-Dokan), then real OTP and session persistence
+
 ## 🛣️ Roadmap
 
 - [x] UI সব role-এর — splash, owner, staff, admin, customer
@@ -138,6 +145,7 @@ docs/cover.png               # README cover banner
 - [ ] আসল OTP (SMS/email), session persistence
 - [ ] SSLCommerz live payment
 - [ ] Barcode scan, push notification
+- [x] Release APK build through GitHub Actions (arm64)
 - [ ] Play Store release
 
 ---
