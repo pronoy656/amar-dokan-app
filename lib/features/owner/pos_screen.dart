@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../data/mock/mock_data.dart';
+import '../../models/shop_models.dart';
 import '../../theme/app_theme.dart';
 
 class PosScreen extends StatefulWidget {
@@ -19,6 +20,19 @@ class _PosScreenState extends State<PosScreen> {
       );
 
   int get _itemCount => _cart.values.fold(0, (sum, qty) => sum + qty);
+
+  void _addToCart(Product p) {
+    final qty = _cart[p.id] ?? 0;
+    if (qty >= p.stock) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+            content: Text(
+                '${p.name} স্টকে মাত্র ${bn(p.stock)} ${p.unit} আছে')),
+      );
+      return;
+    }
+    setState(() => _cart[p.id] = qty + 1);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +84,7 @@ class _PosScreenState extends State<PosScreen> {
               padding: EdgeInsets.zero,
               child: InkWell(
                 borderRadius: BorderRadius.circular(20),
-                onTap: () => setState(() => _cart[p.id] = qty + 1),
+                onTap: () => _addToCart(p),
                 child: Padding(
                   padding: const EdgeInsets.all(12),
                   child: Column(
